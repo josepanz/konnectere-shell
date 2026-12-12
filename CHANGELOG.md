@@ -1,3 +1,9 @@
+## [1.2.10-beta.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.9...v1.2.10-beta.1) (2026-12-12)
+
+### Bug Fixes
+
+* **ci:** seguridad en CI (gitleaks, Trivy, jscpd, CodeQL) y refactors de lint con sonarjs ([8e26d9b](https://github.com/josepanz/konnectere-shell/commit/8e26d9b17ba00441c4f374b2654e1335ab61ac9a))
+
 ## [1.2.9](https://github.com/josepanz/konnectere-shell/compare/v1.2.8...v1.2.9) (2026-12-12)
 
 ### Bug Fixes
