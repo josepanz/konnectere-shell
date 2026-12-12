@@ -1,3 +1,9 @@
+## [1.2.8-next.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.7...v1.2.8-next.1) (2026-12-12)
+
+### Bug Fixes
+
+* **deploy:** fija la imagen por nombre completo para que el override de versión aplique ([e99ee32](https://github.com/josepanz/konnectere-shell/commit/e99ee32d2ac8e72103ee8c4a0aa8dc3070cd6bd5))
+
 ## [1.2.7-beta.2](https://github.com/josepanz/konnectere-shell/compare/v1.2.7-beta.1...v1.2.7-beta.2) (2026-12-12)
 
 ### Bug Fixes
