@@ -40,7 +40,7 @@
     "@konnectere/auth-web": "npm:@josepanz/konnectere-auth-web@1.0.2",
     "@konnectere/content-web": "npm:@josepanz/konnectere-content-web@1.0.1",
     "@konnectere/contracts": "npm:@josepanz/konnectere-contracts@^1.2.0",
-    "@konnectere/crm-web": "npm:@josepanz/konnectere-crm-web@1.0.0",
+    "@konnectere/crm-web": "npm:@josepanz/konnectere-crm-web@1.0.1",
     "@konnectere/ui": "npm:@josepanz/konnectere-ui@^1.0.1",
     "@module-federation/runtime": "2.9.7",
     "@tanstack/react-query": "5.108.7",
