@@ -128,6 +128,17 @@ El ecosistema completo (Postgres, Redis, IdP, BFFs) se levanta con el compose de
 NPM_TOKEN=$(gh auth token) docker compose up --build    # http://localhost:8080
 ```
 
+### E2E real del ecosistema (`pnpm e2e:real`)
+
+Spec `@real` (`e2e/real.spec.ts`), sólo con `E2E_REAL=true`: login local (admin del seed), login por Keycloak
+(`demo.admin`), home con los 4 módulos, pantallas de admin, crm (kanban) y content (vista previa), difusión de content
+que llega a la campana por SSE, logout y un usuario sólo `crm-viewer` (`demo.viewer`: sin admin ni content, crm sin
+acciones de escritura). Requisitos: compose del platform (`docker compose --profile infra --profile idp --profile mail up -d`),
+`auth-bff` (3001, con `pnpm db:seed`), `admin-bff` (3002), `crm-bff` (3003, con seed) y `content` (3004; otro puerto con
+`DEV_PROXY_CONTENT`), cada uno con su `.env.template`. El shell se sirve en `:5173` (build sin mocks + preview) porque los
+redirect URI de Keycloak y `APP_BASE_URL` del auth-bff apuntan ahí; no se usa `vite dev` porque el optimizador de
+dependencias recarga la página en frío y duplica el render.
+
 Token para instalar paquetes privados (pnpm 12 ignora `${VAR}` en `.npmrc`; el token nunca va a disco):
 
 ```bash
