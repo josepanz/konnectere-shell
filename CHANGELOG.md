@@ -1,3 +1,9 @@
+## [1.2.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.0...v1.2.1) (2026-12-12)
+
+### Bug Fixes
+
+* **ci:** no subir el tamaño del bundle desde ramas release/* y hotfix/* ([796ffec](https://github.com/josepanz/konnectere-shell/commit/796ffeccca6300a983e559bec87993e23eb5c08a))
+
 ## [1.2.0](https://github.com/josepanz/konnectere-shell/compare/v1.1.0...v1.2.0) (2026-12-12)
 
 ### Features
