@@ -140,7 +140,9 @@ registro de remotes generado en `dist-e2e/config` (`e2e/prepare-dist.mjs`). Cubr
 Spec `@real` (`e2e/real.spec.ts`), sólo con `E2E_REAL=true`: login local (admin del seed), login por Keycloak
 (`demo.admin`), home con los 4 módulos, pantallas de admin, crm (kanban) y content (vista previa), difusión de content
 que llega a la campana por SSE, logout y un usuario sólo `crm-viewer` (`demo.viewer`: sin admin ni content, crm sin
-acciones de escritura). Requisitos: compose del platform (`docker compose --profile infra --profile idp --profile mail up -d`),
+acciones de escritura), más operaciones principales (crear empresa, contacto, oportunidad y plantilla, verificando que no haya errores
+de consola ni 5xx) y, con `E2E_ADMIN_IDENTITY=keycloak` y admin-bff en `IDENTITY_ADMIN_ADAPTER=keycloak`, la creación de un rol
+desde admin-web comprobada contra la Admin API de Keycloak. Requisitos: compose del platform (`docker compose --profile infra --profile idp --profile mail up -d`),
 `auth-bff` (3001, con `pnpm db:seed`), `admin-bff` (3002), `crm-bff` (3003, con seed) y `content` (3004; otro puerto con
 `DEV_PROXY_CONTENT`), cada uno con su `.env.template`. El shell se sirve en `:5173` (build sin mocks + preview) porque los
 redirect URI de Keycloak y `APP_BASE_URL` del auth-bff apuntan ahí; no se usa `vite dev` porque el optimizador de
