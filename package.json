@@ -2,7 +2,7 @@
   "name": "konnectere-shell",
   "version": "1.1.0",
   "private": true,
-  "description": "konnectere: aplicación host que compone los micro frontends",
+  "description": "konnectere: aplicaci\u00c3\u00b3n host que compone los micro frontends",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
@@ -28,7 +28,12 @@
     "format:check": "prettier --check .",
     "verify:forbidden": "node scripts/check-forbidden.mjs",
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm verify:forbidden",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check:size": "node scripts/check-bundle-size.mjs",
+    "mfe:add": "node scripts/mfe/cli.mjs add",
+    "mfe:remove": "node scripts/mfe/cli.mjs remove",
+    "mfe:list": "node scripts/mfe/cli.mjs list",
+    "mfe:sync-channel": "node scripts/mfe/cli.mjs sync-channel"
   },
   "dependencies": {
     "@konnectere/auth-web": "npm:@josepanz/konnectere-auth-web@^1.0.1",

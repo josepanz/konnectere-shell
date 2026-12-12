@@ -72,7 +72,7 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'jsdom',
       setupFiles: ['./vitest.setup.ts'],
-      include: ['src/**/*.test.{ts,tsx}'],
+      include: ['src/**/*.test.{ts,tsx}', 'scripts/mfe/**/*.test.mjs'],
       css: false,
       coverage: {
         provider: 'v8',
