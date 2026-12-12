@@ -1,3 +1,9 @@
+## [1.2.11-beta.4](https://github.com/josepanz/konnectere-shell/compare/v1.2.11-beta.3...v1.2.11-beta.4) (2026-12-12)
+
+### Bug Fixes
+
+* **federation:** carga los remotes como ESM y comparte auth-web, con e2e de Module Federation ([7e3698a](https://github.com/josepanz/konnectere-shell/commit/7e3698a2e13b039d9812986b4b355e4ae8c9ae0b))
+
 ## [1.2.11-beta.3](https://github.com/josepanz/konnectere-shell/compare/v1.2.11-beta.2...v1.2.11-beta.3) (2026-12-12)
 
 ## [1.2.11-beta.2](https://github.com/josepanz/konnectere-shell/compare/v1.2.11-beta.1...v1.2.11-beta.2) (2026-12-12)
