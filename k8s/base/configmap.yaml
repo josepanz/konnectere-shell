@@ -1,3 +1,4 @@
+# konnectere:keep (personalizado del shell: web + remotes.json por ambiente)
 apiVersion: v1
 kind: ConfigMap
 metadata:
