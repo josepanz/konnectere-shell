@@ -1,3 +1,9 @@
+## [1.2.10-beta.2](https://github.com/josepanz/konnectere-shell/compare/v1.2.10-beta.1...v1.2.10-beta.2) (2026-12-12)
+
+### Bug Fixes
+
+* **docker:** aplica apk upgrade en la imagen runtime para cerrar CVEs del SO con fix disponible ([a442d9c](https://github.com/josepanz/konnectere-shell/commit/a442d9c9332670b6a52d70b3f6aa84ef2f01de10))
+
 ## [1.2.10-beta.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.9...v1.2.10-beta.1) (2026-12-12)
 
 ### Bug Fixes
