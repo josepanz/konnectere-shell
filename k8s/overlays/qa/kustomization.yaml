@@ -1,0 +1,37 @@
+# Overlay qa. El pipeline fija la imagen con `kustomize edit set image`.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: konnectere-qa
+resources:
+  - ../../base
+  - ../../ingress
+components:
+  - ../../components/web
+  - ../../components/runtime-config
+patches:
+  - target: { kind: Deployment, name: konnectere-shell }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+  - target: { kind: HorizontalPodAutoscaler, name: konnectere-shell }
+    patch: |-
+      - op: replace
+        path: /spec/maxReplicas
+        value: 4
+  - target: { kind: Ingress }
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: qa.konnectere.example.com
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: qa.konnectere.example.com
+configMapGenerator:
+  - name: konnectere-shell-env
+    literals:
+      - ENVIRONMENT=qa
+  # Registro de remotes (Module Federation) de este ambiente: remotes.json de esta carpeta.
+  - name: konnectere-shell-remotes
+    files:
+      - remotes.json

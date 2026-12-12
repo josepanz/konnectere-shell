@@ -1,0 +1,24 @@
+# konnectere:keep
+# SSE de notificaciones: sin buffering y con timeouts largos (las anotaciones de ingress-nginx son por Ingress,
+# por eso va en un recurso aparte; la ruta exacta gana a /api/content).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: konnectere-shell-sse
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-buffering: 'off'
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '3600'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '3600'
+    nginx.ingress.kubernetes.io/proxy-http-version: '1.1'
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [konnectere.example.com]
+      secretName: konnectere-tls
+  rules:
+    - host: konnectere.example.com
+      http:
+        paths:
+          - path: /api/content/v1/notifications/me/stream
+            pathType: Exact
+            backend: { service: { name: konnectere-content, port: { number: 80 } } }

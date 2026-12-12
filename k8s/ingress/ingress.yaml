@@ -1,0 +1,33 @@
+# konnectere:keep
+# Ejemplo: un único host; `/` -> shell y cada prefijo /api/<modulo> -> su BFF (ADR 0003). Ajustar host, TLS y
+# nombres de Service. Los BFF ven el mismo origen que el shell, así que cookies SameSite=Lax y CSRF funcionan.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: konnectere-shell
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 10m
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [konnectere.example.com]
+      secretName: konnectere-tls
+  rules:
+    - host: konnectere.example.com
+      http:
+        paths:
+          - path: /api/auth
+            pathType: Prefix
+            backend: { service: { name: konnectere-auth-bff, port: { number: 80 } } }
+          - path: /api/admin
+            pathType: Prefix
+            backend: { service: { name: konnectere-admin-bff, port: { number: 80 } } }
+          - path: /api/crm
+            pathType: Prefix
+            backend: { service: { name: konnectere-crm-bff, port: { number: 80 } } }
+          - path: /api/content
+            pathType: Prefix
+            backend: { service: { name: konnectere-content, port: { number: 80 } } }
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: konnectere-shell, port: { number: 80 } } }

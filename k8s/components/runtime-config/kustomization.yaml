@@ -1,0 +1,30 @@
+# konnectere:keep
+# Config runtime del shell: carpeta /config escribible (env.js generado al arrancar) y remotes.json desde un ConfigMap.
+# El ConfigMap `konnectere-shell-remotes` lo genera cada overlay (remotes.json por ambiente).
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target: { kind: Deployment, name: konnectere-shell }
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: konnectere-shell
+      spec:
+        template:
+          spec:
+            containers:
+              - name: konnectere-shell
+                volumeMounts:
+                  - name: knx-config
+                    mountPath: /usr/share/nginx/html/config
+                  - name: knx-remotes
+                    mountPath: /etc/knx
+                    readOnly: true
+            volumes:
+              - name: knx-config
+                emptyDir: {}
+              - name: knx-remotes
+                configMap:
+                  name: konnectere-shell-remotes
+                  optional: true

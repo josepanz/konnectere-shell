@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: konnectere-shell
+data:
+  # Config runtime del shell (se vuelca en /config/env.js al arrancar el contenedor).
+  APP_NAME: Konnectere
+  DEFAULT_BRAND: default
+  MF_ENABLED: 'false'
+  REMOTES_URL: /config/remotes.json
+  # CSP: orígenes extra permitidos además de los de remotes.json (separados por espacio).
+  CSP_EXTRA_ORIGINS: ''
+  # Proxy /api/* del propio nginx (sólo para correr sin ingress): vacío = deshabilitado.
+  API_UPSTREAM: ''
