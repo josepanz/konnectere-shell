@@ -37,6 +37,20 @@ async function logout(page: Page, displayName: RegExp): Promise<void> {
   await expect(page).toHaveURL(/\/auth\/login/);
 }
 
+/** Errores de consola y respuestas 5xx del ecosistema; el 401 de `GET /session` antes de iniciar sesión es esperado. */
+function collectProblems(page: Page): string[] {
+  const problems: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error' && !/status of 401/.test(message.text()))
+      problems.push(`console: ${message.text()}`);
+  });
+  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
+  page.on('response', (response) => {
+    if (response.status() >= 500) problems.push(`http ${response.status()}: ${response.url()}`);
+  });
+  return problems;
+}
+
 test.describe.configure({ mode: 'serial' });
 
 test.describe('@real ecosistema', () => {
@@ -136,5 +150,114 @@ test.describe('@real ecosistema', () => {
     await page.goto('/crm/contacts');
     await expect(page.getByRole('button', { name: /Nuevo contacto/ })).toHaveCount(0);
     await logout(page, /^Menú de /);
+  });
+
+  test('@real operaciones principales: CRM (empresa, contacto, oportunidad) y content (plantilla) sin errores de consola', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const problems = collectProblems(page);
+    const stamp = Date.now();
+    await page.goto('/');
+    await login(page, LOCAL_USER, LOCAL_PASSWORD);
+    await expectLoggedIn(page);
+
+    // CRM: crear empresa.
+    const company = `Empresa e2e ${stamp}`;
+    await page.goto('/crm/companies');
+    await page
+      .getByRole('button', { name: /Nueva empresa/ })
+      .first()
+      .click();
+    await page.getByRole('dialog').getByLabel('Nombre').fill(company);
+    await page.getByRole('dialog').getByLabel('Ciudad').fill('Asunción');
+    await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText(company).first()).toBeVisible();
+
+    // CRM: crear contacto.
+    const contact = `Contacto e2e ${stamp}`;
+    await page.goto('/crm/contacts');
+    await page
+      .getByRole('button', { name: /Nuevo contacto/ })
+      .first()
+      .click();
+    await page.getByRole('dialog').getByLabel('Nombre').fill(contact);
+    await page.getByRole('dialog').getByLabel('Correo').fill(`e2e.${stamp}@example.test`);
+    await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText(contact).first()).toBeVisible();
+
+    // CRM: crear oportunidad (aparece en el kanban).
+    const deal = `Oportunidad e2e ${stamp}`;
+    await page.goto('/crm/deals');
+    await page
+      .getByRole('button', { name: /Nueva oportunidad/ })
+      .first()
+      .click();
+    await page.getByRole('dialog').getByLabel('Título').fill(deal);
+    await page.getByRole('dialog').getByLabel('Monto').fill('1500');
+    await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText(deal).first()).toBeVisible();
+
+    // Content: crear plantilla y verla listada.
+    const key = `e2e-${stamp}`;
+    await page.goto('/content/templates/new');
+    await page.getByLabel('Clave').fill(key);
+    await page.getByLabel('Idioma').fill('es');
+    await page.getByLabel('Asunto').fill('Asunto e2e');
+    await page.getByLabel('Cuerpo HTML').fill('<p>Hola {{name}}</p>');
+    await page.getByLabel('Cuerpo de texto').fill('Hola {{name}}');
+    await page.getByRole('button', { name: 'Crear plantilla' }).click();
+    await page.goto('/content/templates');
+    await expect(page.getByText(key).first()).toBeVisible();
+
+    expect(problems).toEqual([]);
+  });
+
+  // Requiere admin-bff con IDENTITY_ADMIN_ADAPTER=keycloak (el .env.template usa konnectere-auth): crea el rol desde la UI
+  // y lo comprueba contra la Admin API de Keycloak. El token y la API usan la MISMA base URL (la audiencia del token lleva el host).
+  test('@real admin-web crea un rol contra Keycloak real y la Admin API lo confirma', async ({
+    page,
+    request,
+  }) => {
+    // eslint-disable-next-line sonarjs/no-skipped-tests -- omisión condicional por entorno, no un test deshabilitado
+    test.skip(
+      process.env.E2E_ADMIN_IDENTITY !== 'keycloak',
+      'definir E2E_ADMIN_IDENTITY=keycloak con admin-bff en modo keycloak',
+    );
+    test.setTimeout(90_000);
+    const problems = collectProblems(page);
+    const role = `e2e-role-${Date.now()}`;
+    await loginKeycloak(page, KC_ADMIN.user, KC_ADMIN.password);
+    await page.goto('/admin/roles');
+    await page.getByRole('button', { name: /Nuevo rol/ }).click();
+    await page.getByRole('dialog').getByLabel('Nombre').fill(role);
+    await page.getByRole('dialog').getByLabel('Descripción').fill('Creado por el e2e real');
+    await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText(role).first()).toBeVisible();
+
+    const kc = process.env.E2E_KC_BASE_URL ?? 'http://localhost:8081';
+    const token = await request.post(`${kc}/realms/konnectere/protocol/openid-connect/token`, {
+      form: {
+        grant_type: 'client_credentials',
+        client_id: 'konnectere-admin-bff',
+        client_secret:
+          process.env.E2E_KC_ADMIN_CLIENT_SECRET ?? 'dev-only-admin-client-secret-change-me',
+      },
+    });
+    expect(token.ok()).toBe(true);
+    const { access_token: accessToken } = (await token.json()) as { access_token: string };
+    const found = await request.get(`${kc}/admin/realms/konnectere/roles/${role}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    expect(found.status()).toBe(200);
+    expect(((await found.json()) as { description: string }).description).toBe(
+      'Creado por el e2e real',
+    );
+
+    // Limpieza: el rol se borra desde la API para no acumular datos en el realm.
+    await request.delete(`${kc}/admin/realms/konnectere/roles/${role}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    expect(problems).toEqual([]);
   });
 });
