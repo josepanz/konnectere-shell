@@ -198,8 +198,8 @@ importers:
         specifier: npm:@josepanz/konnectere-contracts@^1.2.0
         version: '@josepanz/konnectere-contracts@1.2.0(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))'
       '@konnectere/crm-web':
-        specifier: npm:@josepanz/konnectere-crm-web@1.0.0
-        version: '@josepanz/konnectere-crm-web@1.0.0(029711fa28da1874ca316d115b4ec725)'
+        specifier: npm:@josepanz/konnectere-crm-web@1.0.1
+        version: '@josepanz/konnectere-crm-web@1.0.1(029711fa28da1874ca316d115b4ec725)'
       '@konnectere/ui':
         specifier: npm:@josepanz/konnectere-ui@^1.0.1
         version: '@josepanz/konnectere-ui@1.0.1(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)'
@@ -779,13 +779,13 @@ packages:
     peerDependencies:
       react-router: ^8.5.0
 
-  '@josepanz/konnectere-crm-web@1.0.0':
-    resolution: {integrity: sha512-dfyyatryMdTCTNI+N5tGSz7AU5Oo2dnh3Q62trM/JZa2/15xSJ6EyAEuDZ/w2I5W1N653nM5ThhWel2wuZyUTg==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-crm-web/1.0.0/01c82db7d32505b645a45061d95a0dba1459556f}
+  '@josepanz/konnectere-crm-web@1.0.1':
+    resolution: {integrity: sha512-yjVbAvJ6WBDj3E0QJmYcdRLkDgakhXb4wjdIeEzw2OZaFd+UZOsUgt8qy4T4AQCOSwnUOMshA9+P4nUqBLKJxw==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-crm-web/1.0.1/1005f4ca9177560097981588c83d273a5ead51d9}
     engines: {node: '>=24'}
     peerDependencies:
-      '@konnectere/auth-web': ^1.0.0
-      '@konnectere/contracts': ^1.2.0
-      '@konnectere/ui': ^1.0.0
+      '@konnectere/auth-web': ^1.0.1
+      '@konnectere/contracts': ^1.3.1
+      '@konnectere/ui': ^1.0.1
       '@tanstack/react-query': ^5.0.0
       '@tanstack/react-table': ^9.3.0
       react: ^19.2.0
@@ -4817,7 +4817,7 @@ snapshots:
       react-router: 8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       zod: 4.6.7
 
-  '@josepanz/konnectere-crm-web@1.0.0(029711fa28da1874ca316d115b4ec725)':
+  '@josepanz/konnectere-crm-web@1.0.1(029711fa28da1874ca316d115b4ec725)':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
