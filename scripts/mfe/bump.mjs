@@ -27,24 +27,126 @@ function sh(cmd, args, opts = {}) {
 }
 const gh = (args, opts) => sh('gh', args, opts).stdout;
 
-/** Espera a que terminen los demás checks del commit y falla si alguno falló. */
+/**
+ * Evalúa el estado de los check-runs. `required` son los nombres que deben existir y haber terminado: evita mergear
+ * en la ventana en la que sólo `verify` apareció y jobs con `needs` (ej. `e2e`) todavía no.
+ * Devuelve 'failed' | 'pending' | 'ok'.
+ */
+export function evaluateChecks(runs, required = ['verify']) {
+  const failed = runs.filter(
+    (r) => r.status === 'completed' && !['success', 'neutral', 'skipped'].includes(r.conclusion),
+  );
+  if (failed.length > 0) return { state: 'failed', failed: failed.map((r) => r.name) };
+  const missing = required.filter((name) => !runs.some((r) => r.name === name));
+  const pending = runs.filter((r) => r.status !== 'completed');
+  if (runs.length === 0 || missing.length > 0 || pending.length > 0)
+    return { state: 'pending', missing, pending: pending.map((r) => r.name) };
+  return { state: 'ok' };
+}
+
+/** Checks requeridos: MFE_REQUIRED_CHECKS (coma) o `verify` + `e2e` si el workflow local define ese job. */
+export function requiredChecks(env = process.env, workflowText = '') {
+  if (env.MFE_REQUIRED_CHECKS)
+    return env.MFE_REQUIRED_CHECKS.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  return /^ {2}e2e:/m.test(workflowText) ? ['verify', 'e2e'] : ['verify'];
+}
+
+/** ¿El error de `gh pr merge` se debe a que la rama del PR quedó desactualizada o en conflicto con el destino? */
+export function isMergeConflict(message) {
+  return /not mergeable|merge conflict|conflicts?\b|out of date|base branch was modified|cannot be cleanly created/i.test(
+    String(message),
+  );
+}
+
+/**
+ * Mergea reintentando sólo ante conflicto. Los bumps de distintos paquetes corren en paralelo y tocan los mismos
+ * `package.json` y lock del destino: el primero en mergear deja desactualizados a los demás. En cada reintento
+ * `rebuild()` recrea la rama sobre el destino actual y devuelve el nuevo sha (o `null` si ya no hay nada que hacer).
+ */
+export async function mergeWithRetry({
+  wait,
+  merge,
+  rebuild,
+  maxAttempts = 3,
+  log: out = () => {},
+}) {
+  for (let attempt = 1; ; attempt += 1) {
+    await wait();
+    try {
+      await merge();
+      return 'merged';
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!isMergeConflict(message) || attempt >= maxAttempts) throw error;
+      out(
+        `merge con conflicto (intento ${attempt}/${maxAttempts}): se rehace la rama sobre el destino.`,
+      );
+      if ((await rebuild()) === null) return 'noop';
+    }
+  }
+}
+
+/** Espera a que terminen los checks requeridos del commit y falla si alguno falló. */
 async function waitForChecks(repo, sha, { timeoutMs = 25 * 60_000, pollMs = 30_000 } = {}) {
+  let workflow = '';
+  try {
+    workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+  } catch {
+    // sin workflow local: sólo `verify`
+  }
+  const required = requiredChecks(process.env, workflow);
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     const runs = JSON.parse(
       gh(['api', `repos/${repo}/commits/${sha}/check-runs?per_page=100`]),
     ).check_runs;
-    const pending = runs.filter((r) => r.status !== 'completed');
-    const failed = runs.filter(
-      (r) => r.status === 'completed' && !['success', 'neutral', 'skipped'].includes(r.conclusion),
-    );
-    log(`checks: total=${runs.length} pendientes=${pending.length} fallidos=${failed.length}`);
-    if (failed.length > 0)
-      throw new Error(`checks fallidos (${failed.map((r) => r.name).join(', ')}): no se mergea`);
-    if (runs.length > 0 && pending.length === 0) return;
+    const result = evaluateChecks(runs, required);
+    log(`checks: total=${runs.length} requeridos=${required.join(',')} estado=${result.state}`);
+    if (result.state === 'failed')
+      throw new Error(`checks fallidos (${result.failed.join(', ')}): no se mergea`);
+    if (result.state === 'ok') return;
     if (Date.now() > deadline) throw new Error('se agotó la espera de los checks: no se mergea');
     await sleep(pollMs);
   }
+}
+
+/**
+ * Deja `branch` = destino actual + el bump (checkout -B desde origin/<destino>, o sea un rebase del bump), con un único
+ * commit. Devuelve { sha, previous } o null si el destino ya tiene la versión.
+ */
+function prepareBranch({ plan, branch, pushOptions }) {
+  sh('git', ['fetch', '--quiet', 'origin', plan.target]);
+  sh('git', ['checkout', '--quiet', '-B', branch, `origin/${plan.target}`]);
+  const source = readFileSync('package.json', 'utf8');
+  const replaced = replaceDependency(source, plan.alias, plan.spec);
+  if (!replaced.found) {
+    throw new Error(
+      `${plan.alias} no está registrado en el shell: este mecanismo no registra MFEs nuevos. ` +
+        `Registralo primero con \`pnpm mfe:add ${plan.id.replace(/-web$/, '')}\` y volvé a correr el bump.`,
+    );
+  }
+  if (replaced.previous === plan.spec) {
+    log(`${plan.target} ya tiene ${plan.spec}: nada que hacer.`);
+    return null;
+  }
+  log(`${plan.alias}: ${replaced.previous} -> ${plan.spec}`);
+  writeFileSync('package.json', replaced.text);
+  sh('pnpm', ['install', '--lockfile-only', '--ignore-scripts']);
+
+  const changed = sh('git', ['status', '--porcelain'])
+    .stdout.split('\n')
+    .filter(Boolean)
+    .map((l) => l.slice(3))
+    .sort();
+  if (changed.join(',') !== 'package.json,pnpm-lock.yaml') {
+    throw new Error(`el bump tocó archivos inesperados: ${changed.join(', ')}`);
+  }
+  sh('git', ['add', 'package.json', 'pnpm-lock.yaml']);
+  sh('git', ['commit', '--quiet', '--no-verify', '-m', plan.title]);
+  sh('git', ['push', '--quiet', '--force', ...pushOptions, 'origin', `HEAD:refs/heads/${branch}`]);
+  return { sha: sh('git', ['rev-parse', 'HEAD']).stdout.trim(), previous: replaced.previous };
 }
 
 async function main() {
@@ -102,33 +204,6 @@ async function main() {
   }
   const branch = open?.headRefName ?? plan.branch;
 
-  sh('git', ['checkout', '--quiet', '-B', branch, `origin/${plan.target}`]);
-  const source = readFileSync('package.json', 'utf8');
-  const replaced = replaceDependency(source, plan.alias, plan.spec);
-  if (!replaced.found) {
-    throw new Error(
-      `${plan.alias} no está registrado en el shell: este mecanismo no registra MFEs nuevos. ` +
-        `Registralo primero con \`pnpm mfe:add ${plan.id.replace(/-web$/, '')}\` y volvé a correr el bump.`,
-    );
-  }
-  if (replaced.previous === plan.spec) {
-    log(`${plan.target} ya tiene ${plan.spec}: nada que hacer.`);
-    return;
-  }
-  log(`${plan.alias}: ${replaced.previous} -> ${plan.spec}`);
-  writeFileSync('package.json', replaced.text);
-  sh('pnpm', ['install', '--lockfile-only', '--ignore-scripts']);
-
-  const changed = sh('git', ['status', '--porcelain'])
-    .stdout.split('\n')
-    .filter(Boolean)
-    .map((l) => l.slice(3))
-    .sort();
-  if (changed.join(',') !== 'package.json,pnpm-lock.yaml') {
-    throw new Error(`el bump tocó archivos inesperados: ${changed.join(', ')}`);
-  }
-  sh('git', ['add', 'package.json', 'pnpm-lock.yaml']);
-  sh('git', ['commit', '--quiet', '--no-verify', '-m', plan.title]);
   const pushOptions = gitlab
     ? [
         '-o',
@@ -144,12 +219,14 @@ async function main() {
         ...(plan.mode === 'auto-merge' ? ['-o', 'merge_request.merge_when_pipeline_succeeds'] : []),
       ]
     : [];
-  sh('git', ['push', '--quiet', '--force', ...pushOptions, 'origin', `HEAD:refs/heads/${branch}`]);
-  const sha = sh('git', ['rev-parse', 'HEAD']).stdout.trim();
+  const prepared = prepareBranch({ plan, branch, pushOptions });
+  if (!prepared) return;
+  const { previous } = prepared;
+  let { sha } = prepared;
   if (gitlab) return;
 
   const body =
-    `Actualiza \`${plan.alias}\` a \`${env.MFE_VERSION}\` (\`${replaced.previous}\` antes).\n\n` +
+    `Actualiza \`${plan.alias}\` a \`${env.MFE_VERSION}\` (\`${previous}\` antes).\n\n` +
     `- Release: ${plan.releaseUrl}\n- Canal: \`${env.MFE_CHANNEL}\` -> rama \`${plan.target}\`\n- Modo: \`${plan.mode}\`\n\n` +
     'PR generado por el mecanismo de propagación de MFEs (ADR 0011): se pidió con `[auto-merge]` o `[mr]` en el PR del MFE.';
   let number = open?.number;
@@ -176,9 +253,19 @@ async function main() {
     log('queda abierto para revisión.');
     return;
   }
-  await waitForChecks(repo, sha);
-  gh(['pr', 'merge', String(number), '--merge']);
-  log(`PR #${number} mergeado con merge commit.`);
+  const result = await mergeWithRetry({
+    wait: () => waitForChecks(repo, sha),
+    merge: () => gh(['pr', 'merge', String(number), '--merge']),
+    rebuild: () => {
+      const next = prepareBranch({ plan, branch, pushOptions });
+      if (next) sha = next.sha;
+      return next ? next.sha : null;
+    },
+    log,
+  });
+  if (result === 'noop')
+    log(`PR #${number}: el destino ya tiene la versión, queda para cerrar a mano.`);
+  else log(`PR #${number} mergeado con merge commit.`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
