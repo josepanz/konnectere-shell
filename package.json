@@ -37,7 +37,7 @@
   },
   "dependencies": {
     "@konnectere/admin-web": "npm:@josepanz/konnectere-admin-web@1.0.0",
-    "@konnectere/auth-web": "npm:@josepanz/konnectere-auth-web@^1.0.1",
+    "@konnectere/auth-web": "npm:@josepanz/konnectere-auth-web@1.0.2",
     "@konnectere/content-web": "npm:@josepanz/konnectere-content-web@1.0.1",
     "@konnectere/contracts": "npm:@josepanz/konnectere-contracts@^1.2.0",
     "@konnectere/crm-web": "npm:@josepanz/konnectere-crm-web@1.0.0",
