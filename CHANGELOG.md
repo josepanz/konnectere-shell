@@ -1,3 +1,9 @@
+## [1.2.7](https://github.com/josepanz/konnectere-shell/compare/v1.2.6...v1.2.7) (2026-12-12)
+
+### Bug Fixes
+
+* **ci:** actions a su último major (platform 1.3.3) ([8a8cf3c](https://github.com/josepanz/konnectere-shell/commit/8a8cf3cdf3f0b7ba1567c99d8fa6218420326325))
+
 ## [1.2.7-next.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.6...v1.2.7-next.1) (2026-12-12)
 
 ### Bug Fixes
