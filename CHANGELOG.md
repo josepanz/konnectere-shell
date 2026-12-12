@@ -1,3 +1,11 @@
+## [1.2.5-next.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.4...v1.2.5-next.1) (2026-12-12)
+
+### Bug Fixes
+
+* **ci:** incluir el paquete en la concurrency de mfe-bump y reintentar el merge ante conflicto ([78e4234](https://github.com/josepanz/konnectere-shell/commit/78e42347951719685235f873dd20d8afc4bf9ef7))
+* **deps:** actualiza ui a 1.0.2 y contracts a 1.3.1 (peers de auth-web) ([efdbead](https://github.com/josepanz/konnectere-shell/commit/efdbead1b3a486a0814a714adb0cf80dc66ecaf8))
+* **deps:** fija los MFEs y auth-web de qa en el canal next ([2d99c69](https://github.com/josepanz/konnectere-shell/commit/2d99c69ecc5b6ffa5336d4522530bb93a781fde3))
+
 ## [1.2.5-beta.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.4...v1.2.5-beta.1) (2026-12-12)
 
 ### Bug Fixes
