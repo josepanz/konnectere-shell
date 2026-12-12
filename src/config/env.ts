@@ -1,0 +1,89 @@
+import { z } from 'zod';
+
+/** Booleano que admite `true`/`false` en texto (las variables de entorno llegan como string). */
+const booleanish = z
+  .union([z.boolean(), z.enum(['true', 'false'])])
+  .transform((value) => value === true || value === 'true');
+
+const emptyToUndefined = (value: unknown): unknown =>
+  typeof value === 'string' && value.trim() === '' ? undefined : value;
+
+export const envSchema = z.object({
+  APP_NAME: z.preprocess(emptyToUndefined, z.string().min(1).default('Konnectere')),
+  DEFAULT_BRAND: z.preprocess(emptyToUndefined, z.string().min(1).default('default')),
+  MF_ENABLED: z.preprocess(emptyToUndefined, booleanish.default(false)),
+  REMOTES_URL: z.preprocess(emptyToUndefined, z.string().min(1).default('/config/remotes.json')),
+  SENTRY_DSN: z.preprocess(emptyToUndefined, z.url().optional()),
+  ENVIRONMENT: z.preprocess(emptyToUndefined, z.string().min(1).default('development')),
+});
+
+export type RuntimeEnv = z.infer<typeof envSchema>;
+
+/** Entorno completo del shell: config runtime validada + datos de build. */
+export interface AppEnv extends RuntimeEnv {
+  /** Base path de la app (build-time), siempre con `/` final. */
+  BASE_URL: string;
+  /** `true` si se corre con MSW (`VITE_MOCKS=true`). */
+  MOCKS: boolean;
+  /** `true` en `vite dev`. */
+  DEV: boolean;
+}
+
+export class EnvError extends Error {
+  readonly issues: readonly string[];
+
+  constructor(issues: readonly string[]) {
+    super(`Configuración inválida: ${issues.join('; ')}`);
+    this.name = 'EnvError';
+    this.issues = issues;
+  }
+}
+
+/** Valida la config runtime (`window.__KNX_ENV__`). Lanza `EnvError` con el detalle por variable. */
+export function parseRuntimeEnv(source: unknown): RuntimeEnv {
+  const result = envSchema.safeParse(source ?? {});
+  if (!result.success) {
+    throw new EnvError(
+      result.error.issues.map((issue) => `${issue.path.join('.') || 'env'}: ${issue.message}`),
+    );
+  }
+  return result.data;
+}
+
+/**
+ * Única lectura de `import.meta.env` permitida en el proyecto. En producción la fuente de verdad es
+ * `window.__KNX_ENV__` (generado por el contenedor); `import.meta.env` sólo aporta datos de build y
+ * defaults de desarrollo.
+ */
+export function readEnv(runtime: unknown = window.__KNX_ENV__): AppEnv {
+  const meta = import.meta.env;
+  const base = String(meta.BASE_URL || '/');
+  const devDefaults: Record<string, unknown> = meta.DEV
+    ? { MF_ENABLED: meta.VITE_MF_ENABLED, REMOTES_URL: meta.VITE_REMOTES_URL }
+    : {};
+  const merged = { ...stripUndefined(devDefaults), ...(isRecord(runtime) ? runtime : {}) };
+  return {
+    ...parseRuntimeEnv(merged),
+    BASE_URL: base.endsWith('/') ? base : `${base}/`,
+    MOCKS: meta.VITE_MOCKS === 'true',
+    DEV: Boolean(meta.DEV),
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function stripUndefined(value: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined));
+}
+
+/** Subconjunto público que se entrega a los módulos en `ModuleContext.env`. */
+export function toModuleEnv(env: AppEnv): Readonly<Record<string, string>> {
+  return Object.freeze({
+    APP_NAME: env.APP_NAME,
+    DEFAULT_BRAND: env.DEFAULT_BRAND,
+    ENVIRONMENT: env.ENVIRONMENT,
+    BASE_URL: env.BASE_URL,
+  });
+}
