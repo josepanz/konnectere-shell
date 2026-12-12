@@ -1,0 +1,4 @@
+@import 'tailwindcss';
+@import '@konnectere/ui/theme.css';
+@source '../node_modules/@konnectere/ui/dist';
+@source '../node_modules/@konnectere/auth-web/dist';
