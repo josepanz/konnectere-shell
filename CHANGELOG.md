@@ -1,3 +1,9 @@
+## [1.2.6](https://github.com/josepanz/konnectere-shell/compare/v1.2.5...v1.2.6) (2026-12-12)
+
+### Bug Fixes
+
+* **ci:** incluir el paquete en la concurrency de mfe-bump y reintentar el merge ante conflicto ([78e4234](https://github.com/josepanz/konnectere-shell/commit/78e42347951719685235f873dd20d8afc4bf9ef7))
+
 ## [1.2.5](https://github.com/josepanz/konnectere-shell/compare/v1.2.4...v1.2.5) (2026-12-12)
 
 ### Bug Fixes
