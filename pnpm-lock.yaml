@@ -241,8 +241,8 @@ importers:
         specifier: npm:@josepanz/konnectere-prettier-config@^1.5.0
         version: '@josepanz/konnectere-prettier-config@1.5.0'
       '@konnectere/tsconfig':
-        specifier: npm:@josepanz/konnectere-tsconfig@^1.1.0
-        version: '@josepanz/konnectere-tsconfig@1.1.0'
+        specifier: npm:@josepanz/konnectere-tsconfig@^1.5.0
+        version: '@josepanz/konnectere-tsconfig@1.5.0'
       '@module-federation/vite':
         specifier: 1.26.0
         version: 1.26.0(typescript@7.0.2)(vite@8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -801,8 +801,8 @@ packages:
   '@josepanz/konnectere-prettier-config@1.5.0':
     resolution: {integrity: sha512-k3v1SvDdKZi1p/asr2pNeK840/AN9yOVeRkbDMfA9OkkiSOtd/9/Gw9bmc5mdKZE1QyUZ1fpYDxjM6w7Ktv/tw==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-prettier-config/1.5.0/dddda581262d6dc79d79b3dc8fdff8588533fd84}
 
-  '@josepanz/konnectere-tsconfig@1.1.0':
-    resolution: {integrity: sha512-XspG8IkLzxNVg7yLxAeoneJ7ZnVhKuT1Vn9h6EKidsP3TLocE1FIaNH89rviiGXtiHpxbUYuFWMjb3b173l2bA==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-tsconfig/1.1.0/efff5ebf6aaf9052082918d9e1d05223da9e5ce2}
+  '@josepanz/konnectere-tsconfig@1.5.0':
+    resolution: {integrity: sha512-LRwWFWiuPRIXGdpdWQcQeGpeAjsk9yWdCC03s7U4SQcrUbfDqBhAORMmGK8IoeT93B2PCoiJk6jB7BlYggcwNg==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-tsconfig/1.5.0/77ee5b302f353776b35ece6e67917001d77bc09f}
 
   '@josepanz/konnectere-ui@1.0.2':
     resolution: {integrity: sha512-A96DITOS24Oh7JYfnMbigKXmyBqHWruf3kFZlKFGS+kmyv6FbPEdWZuE8MbFfkMoEQ2zEGBvwjiDX280v4NHqw==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-ui/1.0.2/fc22e18606abece87e7ea958a1ade54826ee31c3}
@@ -4910,7 +4910,7 @@ snapshots:
 
   '@josepanz/konnectere-prettier-config@1.5.0': {}
 
-  '@josepanz/konnectere-tsconfig@1.1.0': {}
+  '@josepanz/konnectere-tsconfig@1.5.0': {}
 
   '@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
     dependencies:
