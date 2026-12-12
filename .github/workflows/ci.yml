@@ -1,11 +1,15 @@
 # konnectere:keep
-# CI del shell (plantilla web + e2e Playwright con MSW + validación de k8s).
+# CI del shell = plantilla ci-web + E2E con MSW (solo PR y qa/master) + validación de k8s + job 'verify' (lo exigen los rulesets).
 # Plantilla Konnectere: CI para apps web (Vite). Copiada por scripts/sync-templates.mjs.
+# Minutos de Actions (plan Free): PRs y ramas largas únicamente (sin duplicar push+PR), docs-only no corre en push,
+# se cancela la corrida anterior de la misma ref y el cache de pnpm viene de setup-node.
 name: CI
 
 on:
   push:
-    branches: [master, qa, develop, 'feature/**', 'bugfix/**', 'release/**', 'hotfix/**']
+    branches: [master, qa, develop, 'release/**', 'hotfix/**']
+    paths-ignore: ['**/*.md', 'docs/**', '.github/ISSUE_TEMPLATE/**', 'LICENSE', 'CODEOWNERS']
+  # Sin paths-ignore a propósito: un check requerido que no corre deja el PR bloqueado.
   pull_request:
     branches: [master, qa, develop]
 
@@ -16,6 +20,8 @@ concurrency:
 permissions:
   contents: read
   packages: read
+  pull-requests: write
+  actions: read
 
 jobs:
   verify:
@@ -34,6 +40,10 @@ jobs:
         run: pnpm install --frozen-lockfile
         env:
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+      # Falla ante vulnerabilidades altas o críticas (incluye devDependencies). Un advisory sin fix se
+      # ignora de forma justificada: ver SECURITY.md (auditConfig.ignoreGhsas).
+      - name: Auditoría de dependencias
+        run: pnpm audit --audit-level=high --prod=false
       - name: Lint
         run: pnpm lint
       - name: Typecheck
@@ -42,10 +52,48 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
-      - name: Instalar navegador de Playwright
-        run: pnpm exec playwright install --with-deps chromium
-      - name: E2E (Playwright + MSW)
-        run: pnpm e2e
+      # Presupuesto de bundle (opcional): se activa al agregar bundle-budget.json y scripts/check-bundle-size.mjs.
+      - name: Presupuesto de bundle
+        id: bundle
+        if: hashFiles('bundle-budget.json') != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base_args=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            run_id="$(gh run list --workflow CI --branch "${{ github.base_ref }}" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)"
+            if [ -n "$run_id" ] && gh run download "$run_id" -n "bundle-size-${{ github.base_ref }}" -D .bundle-base 2>/dev/null; then
+              base_args="--base .bundle-base/bundle-size.json"
+            fi
+          fi
+          # shellcheck disable=SC2086
+          node scripts/check-bundle-size.mjs --out bundle-size.json --markdown-out bundle-report.md $base_args
+      - name: Publicar reporte de bundle
+        if: always() && hashFiles('bundle-report.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat bundle-report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            marker='<!-- konnectere-bundle-size -->'
+            id="$(gh api "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" --paginate --jq "[.[] | select(.body | contains(\"$marker\"))][0].id // empty" || true)"
+            if [ -n "$id" ]; then
+              gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$id" -F body=@bundle-report.md >/dev/null || true
+            else
+              gh api -X POST "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" -F body=@bundle-report.md >/dev/null || true
+            fi
+          fi
+      - name: Guardar tamaños de la rama (referencia para los PRs)
+        if: github.event_name == 'push' && hashFiles('bundle-size.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-size-${{ github.ref_name }}
+          path: bundle-size.json
+          retention-days: 30
+      - name: Fallar si se excede el presupuesto
+        if: steps.bundle.outcome == 'failure'
+        run: exit 1
       - name: Validar manifiestos de k8s
         run: |
           for overlay in develop qa production; do
@@ -54,14 +102,43 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: playwright-report
-          path: playwright-report
+          name: coverage
+          path: '**/coverage'
           if-no-files-found: ignore
           retention-days: 7
+
+  # E2E (Playwright + MSW): sólo en PRs y en push a qa/master (develop no gasta minutos: ya pasó en el PR).
+  e2e:
+    needs: verify
+    if: github.event_name == 'pull_request' || github.ref_name == 'qa' || github.ref_name == 'master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@josepanz'
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+      - name: Cache de navegadores de Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Instalar navegadores
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Pruebas E2E
+        run: pnpm e2e
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: coverage
-          path: '**/coverage'
+          name: playwright-report
+          path: playwright-report
           if-no-files-found: ignore
           retention-days: 7

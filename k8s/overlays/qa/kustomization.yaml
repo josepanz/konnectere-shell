@@ -1,3 +1,4 @@
+# konnectere:keep (personalizado del shell: web + remotes.json por ambiente)
 # Overlay qa. El pipeline fija la imagen con `kustomize edit set image`.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
