@@ -48,31 +48,31 @@ flowchart LR
   opcional desde el menú de usuario, sólo si el BFF publica una clave VAPID (`public/sw.js`).
 - **Páginas propias**: home con una tarjeta por módulo accesible, 404, 403 y `/about` (versión y fecha de build).
 
-## Agregar un MFE (1 archivo)
+## Agregar un MFE: `pnpm mfe:add`
 
-1. Instalar el paquete del módulo (alias, ADR 0006):
+`src/modules/registry.ts` y `src/app.css` se mantienen con la CLI `scripts/mfe/cli.mjs` (marcadores `mfe:*`, no editar entre
+ellos a mano). Necesita acceso al registro de GitHub Packages (ver Desarrollo); si no hay token en el entorno lo toma de
+`gh auth token` y sólo viaja en el entorno del proceso hijo.
 
-   ```bash
-   pnpm add "@konnectere/crm-web@npm:@josepanz/konnectere-crm-web@^1.0.0"
-   ```
+```bash
+pnpm mfe:add crm                      # canal inferido de la rama: develop -> beta, qa -> next, master -> latest
+pnpm mfe:add crm --channel latest     # canal explícito (en cualquier rama; fuera de las largas el default es beta)
+pnpm mfe:add crm --mode remote --url https://cdn.example.com/crm/remoteEntry.js --env qa   # Module Federation
+pnpm mfe:remove crm [--mode remote --env qa]
+pnpm mfe:list [--offline]             # instalado, versión, canal y si está atrasado respecto del dist-tag
+pnpm mfe:sync-channel next            # reinstala todos los MFEs registrados a la versión del canal (promociones)
+```
 
-2. Agregarlo a `src/modules/registry.ts` (es el **único** archivo que se toca):
+Modo build (por defecto): instala `@konnectere/<id>-web@npm:@josepanz/konnectere-<id>-web@<versión exacta>` (alias, ADR 0006),
+agrega `import { <id>Module }` y el registro entre `// mfe:imports:*` y `// mfe:modules:*`, y el
+`@source '../node_modules/@konnectere/<id>-web/dist'` entre los marcadores de `src/app.css`. Es idempotente. La
+navegación, las rutas, los permisos y el contexto salen del manifest; el shell nunca importa de un MFE fuera de ese archivo.
+Si el MFE es nuevo en el ecosistema, agregá el prefijo `/api/<id>` al ingress y `DEV_PROXY_<ID>` al proxy de desarrollo.
 
-   ```ts
-   import { authModule } from '@/auth';
-   import { crmModule } from '@konnectere/crm-web'; // <- 1) importar el manifest
-
-   export const registeredModules: readonly KonnectereModule[] = [
-     authModule,
-     crmModule, // <- 2) registrarlo
-   ];
-   ```
-
-3. (Si el módulo usa clases de Tailwind propias) sumar su `dist` al CSS: `@source '../node_modules/@konnectere/crm-web/dist';`
-   en `src/app.css`. Agregar el prefijo `/api/crm` al ingress o a `DEV_PROXY_CRM` si el BFF es nuevo.
-
-La navegación, las rutas, los permisos y el contexto salen del manifest. El shell nunca importa de un MFE fuera
-de ese archivo.
+**Criterio de canal**: se instala la versión exacta del dist-tag del canal. Si el paquete todavía no publicó ese
+dist-tag (por ejemplo un MFE sin `-beta` o `-next`), se usa `latest` y la CLI lo avisa; cuando publique el canal, un
+`pnpm mfe:sync-channel <canal>` lo mueve. Por eso en `develop`/`qa`, mientras un MFE sólo tenga `latest`, queda en `latest`.
+Los releases nuevos de un MFE llegan solos con las palabras clave del ADR 0011 (`mfe-bump.yml`).
 
 ### Paso extra en modo Module Federation (runtime, ADR 0002)
 
@@ -136,20 +136,22 @@ export "npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token)"   # bash
 
 ## Scripts
 
-| Script                             | Qué hace                                                             |
-| ---------------------------------- | -------------------------------------------------------------------- |
-| `pnpm lint` / `typecheck` / `test` | ESLint, `tsc --noEmit`, Vitest + Testing Library (umbral 80% líneas) |
-| `pnpm build`                       | Typecheck + Vite (con plugin de Module Federation)                   |
-| `pnpm e2e`                         | Playwright con MSW (login, home, navegación, campana, logout)        |
-| `pnpm e2e:real`                    | Specs `@real` contra compose + auth-bff (`E2E_REAL=true`)            |
-| `pnpm verify`                      | lint + typecheck + test + build + términos prohibidos                |
+| Script                                  | Qué hace                                                                |
+| --------------------------------------- | ----------------------------------------------------------------------- |
+| `pnpm lint` / `typecheck` / `test`      | ESLint, `tsc --noEmit`, Vitest + Testing Library (umbral 80% líneas)    |
+| `pnpm build`                            | Typecheck + Vite (con plugin de Module Federation)                      |
+| `pnpm e2e`                              | Playwright con MSW (login, home, navegación, campana, logout)           |
+| `pnpm e2e:real`                         | Specs `@real` contra compose + auth-bff (`E2E_REAL=true`)               |
+| `pnpm check:size`                       | Presupuesto de bundle (`bundle-budget.json`, gzip/brotli) tras el build |
+| `pnpm mfe:add/remove/list/sync-channel` | Alta, baja, listado y sincronía de canal de MFEs (ver arriba)           |
+| `pnpm verify`                           | lint + typecheck + test + build + términos prohibidos                   |
 
 ## Despliegue
 
 - **Docker**: `docker build --secret id=npm_token,env=NPM_TOKEN -t konnectere-shell .` (el token es un build secret,
   nunca ARG). Multi-stage, `nginx-unprivileged` en `:8080`, non-root. `/healthz` para probes. `index.html`,
   `config/env.js`, `remotes.json` y `sw.js` sin caché; `/assets/` inmutable; CSP y cabeceras de seguridad.
-  Imagen: `ghcr.io/josepanz/konnectere-shell:<version>` (tags `master`, `qa`, `develop`).
+  Imagen: `ghcr.io/josepanz/konnectere-shell:<version>` (tags `latest` en master, `next` en qa y `beta` en develop, más la versión).
 
   ```bash
   docker run --rm -p 8080:8080 -e APP_NAME="Mi Plataforma" -e ENVIRONMENT=qa konnectere-shell
@@ -161,8 +163,11 @@ export "npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token)"   # bash
   `ingress` de ejemplo (`/` -> shell, `/api/auth|admin|crm|content` -> cada BFF; el stream SSE en un Ingress aparte con
   las anotaciones sin buffering) y overlays `develop`, `qa`, `production` (`remotes.json` por ambiente).
   `kubectl kustomize k8s/overlays/<ambiente>`.
-- **CI/CD** (GitHub Actions): `CI` (lint, typecheck, test, build, e2e, kustomize), `Release` (semantic-release; master =
-  estable, qa = rc, develop = dev), `Docker` (imagen en ghcr) y `Deploy` (se omite sin el secret `KUBE_CONFIG_B64`).
+- **CI/CD** (GitHub Actions): `CI` (job `verify`: audit, lint, typecheck, test, build, presupuesto de bundle con reporte en
+  el PR y kustomize; job `e2e` con MSW sólo en PRs y en qa/master), `Dependabot` + auto-merge de patch/minor,
+  `MFE bump` (ADR 0011; `workflow_dispatch` o `repository_dispatch`), `MFE drift report` (apagado: se activa con la
+  variable `MFE_DRIFT_REPORT=true`), `Release` (semantic-release; master =
+  estable, qa = `next`, develop = `beta`), `Docker` (imagen en ghcr) y `Deploy` (se omite sin el secret `KUBE_CONFIG_B64`).
 
 ## Estructura
 

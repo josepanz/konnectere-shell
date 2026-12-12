@@ -185,12 +185,21 @@ importers:
 
   .:
     dependencies:
+      '@konnectere/admin-web':
+        specifier: npm:@josepanz/konnectere-admin-web@1.0.0
+        version: '@josepanz/konnectere-admin-web@1.0.0(a8b02daaffdd5e6281ca2a47fb6310b4)'
       '@konnectere/auth-web':
         specifier: npm:@josepanz/konnectere-auth-web@^1.0.1
         version: '@josepanz/konnectere-auth-web@1.0.1(@josepanz/konnectere-contracts@1.2.0(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.1(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
+      '@konnectere/content-web':
+        specifier: npm:@josepanz/konnectere-content-web@1.0.1
+        version: '@josepanz/konnectere-content-web@1.0.1(a8b02daaffdd5e6281ca2a47fb6310b4)'
       '@konnectere/contracts':
         specifier: npm:@josepanz/konnectere-contracts@^1.2.0
         version: '@josepanz/konnectere-contracts@1.2.0(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))'
+      '@konnectere/crm-web':
+        specifier: npm:@josepanz/konnectere-crm-web@1.0.0
+        version: '@josepanz/konnectere-crm-web@1.0.0(a8b02daaffdd5e6281ca2a47fb6310b4)'
       '@konnectere/ui':
         specifier: npm:@josepanz/konnectere-ui@^1.0.1
         version: '@josepanz/konnectere-ui@1.0.1(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)'
@@ -503,6 +512,28 @@ packages:
   '@date-fns/tz@1.5.0':
     resolution: {integrity: sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg==}
 
+  '@dnd-kit/accessibility@3.1.1':
+    resolution: {integrity: sha512-2P+YgaXF+gRsIihwwY1gCsQSYnu9Zyj2py8kY5fFvUM1qm2WA2u639R6YNVfU4GWr+ZM5mqEsfHZZLoRONbemw==}
+    peerDependencies:
+      react: '>=16.8.0'
+
+  '@dnd-kit/core@6.3.1':
+    resolution: {integrity: sha512-xkGBRQQab4RLwgXxoqETICr6S5JlogafbhNsidmrkVv2YRs5MLwpjoF2qpiGjQt8S9AoxtIV603s0GIUpY5eYQ==}
+    peerDependencies:
+      react: '>=16.8.0'
+      react-dom: '>=16.8.0'
+
+  '@dnd-kit/sortable@10.0.0':
+    resolution: {integrity: sha512-+xqhmIIzvAYMGfBYYnbKuNicfSsk4RksY2XdmJhT+HAC01nix6fHCztU68jooFiMUB01Ky3F0FyOvhG/BZrWkg==}
+    peerDependencies:
+      '@dnd-kit/core': ^6.3.0
+      react: '>=16.8.0'
+
+  '@dnd-kit/utilities@3.2.2':
+    resolution: {integrity: sha512-+MKAJEOfaBe5SmV6t34p80MMKhjvUz0vRrvVJbPT0WElzaOJ/1xs+D+KDv+tD/NE5ujfrChEcshd4fLn0wpiqg==}
+    peerDependencies:
+      react: '>=16.8.0'
+
   '@eslint-community/eslint-utils@4.10.1':
     resolution: {integrity: sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
@@ -699,6 +730,20 @@ packages:
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
+  '@josepanz/konnectere-admin-web@1.0.0':
+    resolution: {integrity: sha512-UJyhgE0klLIC43YA7E0f5//AiSLfAdj0ihx27zrstewmbmcG5R4btaTpgX3xAXgBoDDzPAwL2iHUSFrgpVMS7Q==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-admin-web/1.0.0/611d4251e9a4bc19a0d1fbdde29c07dfae7df19b}
+    engines: {node: '>=24'}
+    peerDependencies:
+      '@konnectere/auth-web': ^1.0.0
+      '@konnectere/contracts': ^1.2.0
+      '@konnectere/ui': ^1.0.0
+      '@tanstack/react-query': ^5.0.0
+      '@tanstack/react-table': ^9.3.0
+      react: ^19.2.0
+      react-dom: ^19.2.0
+      react-hook-form: ^7.60.0
+      react-router: ^8.5.0
+
   '@josepanz/konnectere-auth-web@1.0.1':
     resolution: {integrity: sha512-Q5/9hVsb1MLa76QYXFuc/rI4fDkrY059HDjCmwuMFD5xnRZdLsBQMkWFjXKe+TF1dAxHemwBFI5PyQHdLo+m+g==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-auth-web/1.0.1/3983f7fa5dfd81a1776213b945bba5d156f88c68}
     engines: {node: '>=24'}
@@ -715,9 +760,37 @@ packages:
   '@josepanz/konnectere-commitlint-config@1.1.0':
     resolution: {integrity: sha512-+thIuXjiL3Ea7XrWMVD34GfrTrCupi2zhpZNL2u6hvMrpgql7F3BJQjjUrTFT93RSQhtCQhovZOcSlEuy1pf2A==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-commitlint-config/1.1.0/0a48078c39453b0b417ac46d6d86916f9156fffa}
 
+  '@josepanz/konnectere-content-web@1.0.1':
+    resolution: {integrity: sha512-18wN+0x2Bzv3PeDJVTvn8TNvLnwVF6jyVc6ITYacWg5Qh/KK0zBXgcxNZeRi1h5145a6DPQgvyawfxOmvnvZoQ==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-content-web/1.0.1/7e651943bde5e255ab0ac62335b068427e4db623}
+    engines: {node: '>=24'}
+    peerDependencies:
+      '@konnectere/auth-web': ^1.0.0
+      '@konnectere/contracts': ^1.1.0
+      '@konnectere/ui': ^1.0.0
+      '@tanstack/react-query': ^5.0.0
+      '@tanstack/react-table': ^9.3.0
+      react: ^19.2.0
+      react-dom: ^19.2.0
+      react-hook-form: ^7.60.0
+      react-router: ^8.5.0
+
   '@josepanz/konnectere-contracts@1.2.0':
     resolution: {integrity: sha512-ziCXOuYOPMEzu0IRX8V5cWr6B8gp0D57RkkIUQSw+ugzpoYxONprYr0VeEVkBreXFgYNlrqvInNa5DgbqSlldA==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-contracts/1.2.0/ac88fec78a7ad70ae87a1062139ef5a690ed4bb7}
     peerDependencies:
+      react-router: ^8.5.0
+
+  '@josepanz/konnectere-crm-web@1.0.0':
+    resolution: {integrity: sha512-dfyyatryMdTCTNI+N5tGSz7AU5Oo2dnh3Q62trM/JZa2/15xSJ6EyAEuDZ/w2I5W1N653nM5ThhWel2wuZyUTg==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-crm-web/1.0.0/01c82db7d32505b645a45061d95a0dba1459556f}
+    engines: {node: '>=24'}
+    peerDependencies:
+      '@konnectere/auth-web': ^1.0.0
+      '@konnectere/contracts': ^1.2.0
+      '@konnectere/ui': ^1.0.0
+      '@tanstack/react-query': ^5.0.0
+      '@tanstack/react-table': ^9.3.0
+      react: ^19.2.0
+      react-dom: ^19.2.0
+      react-hook-form: ^7.60.0
       react-router: ^8.5.0
 
   '@josepanz/konnectere-eslint-config@1.1.0':
@@ -4493,6 +4566,31 @@ snapshots:
 
   '@date-fns/tz@1.5.0': {}
 
+  '@dnd-kit/accessibility@3.1.1(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+      tslib: 2.9.1
+
+  '@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@dnd-kit/accessibility': 3.1.1(react@19.3.1)
+      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      tslib: 2.9.1
+
+  '@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
+      react: 19.3.1
+      tslib: 2.9.1
+
+  '@dnd-kit/utilities@3.2.2(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+      tslib: 2.9.1
+
   '@eslint-community/eslint-utils@4.10.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))':
     dependencies:
       eslint: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
@@ -4600,6 +4698,43 @@ snapshots:
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
+  '@josepanz/konnectere-admin-web@1.0.0(a8b02daaffdd5e6281ca2a47fb6310b4)':
+    dependencies:
+      '@hookform/resolvers': 7.0.14(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
+      '@konnectere/auth-web': '@josepanz/konnectere-auth-web@1.0.1(@josepanz/konnectere-contracts@1.2.0(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.1(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
+      '@konnectere/contracts': '@josepanz/konnectere-contracts@1.2.0(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))'
+      '@konnectere/ui': '@josepanz/konnectere-ui@1.0.1(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)'
+      '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
+      '@tanstack/react-table': 9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      react-hook-form: 7.93.0(@types/react@19.3.3)(react@19.3.1)
+      react-router: 8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@standard-schema/spec'
+      - '@vinejs/vine'
+      - ajv
+      - ajv-errors
+      - ajv-formats
+      - arktype
+      - ata-validator
+      - class-transformer
+      - class-validator
+      - computed-types
+      - effect
+      - fluentvalidation-ts
+      - fp-ts
+      - io-ts
+      - joi
+      - nope-validator
+      - superstruct
+      - typanion
+      - typebox
+      - valibot
+      - vest
+      - yup
+
   '@josepanz/konnectere-auth-web@1.0.1(@josepanz/konnectere-contracts@1.2.0(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.1(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@hookform/resolvers': 7.0.14(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
@@ -4640,10 +4775,87 @@ snapshots:
     dependencies:
       '@commitlint/config-conventional': 21.3.0
 
+  '@josepanz/konnectere-content-web@1.0.1(a8b02daaffdd5e6281ca2a47fb6310b4)':
+    dependencies:
+      '@hookform/resolvers': 7.0.14(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
+      '@konnectere/auth-web': '@josepanz/konnectere-auth-web@1.0.1(@josepanz/konnectere-contracts@1.2.0(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.1(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
+      '@konnectere/contracts': '@josepanz/konnectere-contracts@1.2.0(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))'
+      '@konnectere/ui': '@josepanz/konnectere-ui@1.0.1(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)'
+      '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
+      '@tanstack/react-table': 9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      react-hook-form: 7.93.0(@types/react@19.3.3)(react@19.3.1)
+      react-router: 8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@standard-schema/spec'
+      - '@vinejs/vine'
+      - ajv
+      - ajv-errors
+      - ajv-formats
+      - arktype
+      - ata-validator
+      - class-transformer
+      - class-validator
+      - computed-types
+      - effect
+      - fluentvalidation-ts
+      - fp-ts
+      - io-ts
+      - joi
+      - nope-validator
+      - superstruct
+      - typanion
+      - typebox
+      - valibot
+      - vest
+      - yup
+
   '@josepanz/konnectere-contracts@1.2.0(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       react-router: 8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       zod: 4.6.7
+
+  '@josepanz/konnectere-crm-web@1.0.0(a8b02daaffdd5e6281ca2a47fb6310b4)':
+    dependencies:
+      '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
+      '@hookform/resolvers': 7.0.14(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
+      '@konnectere/auth-web': '@josepanz/konnectere-auth-web@1.0.1(@josepanz/konnectere-contracts@1.2.0(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.1(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
+      '@konnectere/contracts': '@josepanz/konnectere-contracts@1.2.0(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))'
+      '@konnectere/ui': '@josepanz/konnectere-ui@1.0.1(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)'
+      '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
+      '@tanstack/react-table': 9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      react-hook-form: 7.93.0(@types/react@19.3.3)(react@19.3.1)
+      react-router: 8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@standard-schema/spec'
+      - '@vinejs/vine'
+      - ajv
+      - ajv-errors
+      - ajv-formats
+      - arktype
+      - ata-validator
+      - class-transformer
+      - class-validator
+      - computed-types
+      - effect
+      - fluentvalidation-ts
+      - fp-ts
+      - io-ts
+      - joi
+      - nope-validator
+      - superstruct
+      - typanion
+      - typebox
+      - valibot
+      - vest
+      - yup
 
   '@josepanz/konnectere-eslint-config@1.1.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)':
     dependencies:
