@@ -36,6 +36,9 @@ RUN --mount=type=secret,id=npm_token \
 
 # --- runtime ---
 FROM nginxinc/nginx-unprivileged:${NGINX_VERSION} AS runtime
+# Parches de seguridad del SO publicados después de la imagen base (Trivy image, ADR 0014): sólo paquetes con fix.
+USER root
+RUN apk upgrade --no-cache
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY docker/security-headers.inc.template docker/api-proxy.inc.template /etc/nginx/templates/
 COPY --chmod=755 docker/18-knx-config.envsh /docker-entrypoint.d/18-knx-config.envsh

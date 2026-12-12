@@ -24,23 +24,15 @@ import { buildNavigation, flattenNavigation } from '@/modules/compose';
 import { useShell } from '@/shell-context';
 import { ABOUT_ITEM, HOME_ITEM, PROFILE_PATH, isPathActive } from './nav';
 
-/** Layout de las rutas privadas: sidebar (navegación de los módulos), topbar y centro de notificaciones. */
-export function MainLayout() {
-  const { env, modules, contentHttp, events } = useShell();
-  const { session, hasPermission, logout } = useSession();
-  const { pathname } = useLocation();
+/** Navegación visible para la sesión y los ítems de la paleta de comandos. */
+function useNavigationModel(modules: ReturnType<typeof useShell>['modules']) {
+  const { session, hasPermission } = useSession();
   const navigate = useNavigate();
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [panelOpen, setPanelOpen] = useState(false);
-
   const navigation = useMemo<NavItem[]>(
     () => [HOME_ITEM, ...buildNavigation(modules), ABOUT_ITEM],
     [modules],
   );
   const canSee = (item: NavItem) => item.permission === undefined || hasPermission(item.permission);
-
-  const notifications = useNotifications({ http: contentHttp, events, enabled: true });
-  const push = usePush(notifications.api, notifications.available, env.BASE_URL);
 
   const paletteItems = useMemo(
     () =>
@@ -55,8 +47,12 @@ export function MainLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [navigation, session, navigate],
   );
+  return { navigation, canSee, paletteItems };
+}
 
-  const userItems: UserMenuItem[] = [
+function useUserMenuItems(push: ReturnType<typeof usePush>): UserMenuItem[] {
+  const navigate = useNavigate();
+  return [
     { id: 'profile', label: 'Mi perfil', onSelect: () => void navigate(PROFILE_PATH) },
     ...(push.available && !push.subscribed
       ? [
@@ -68,6 +64,21 @@ export function MainLayout() {
         ]
       : []),
   ];
+}
+
+/** Layout de las rutas privadas: sidebar (navegación de los módulos), topbar y centro de notificaciones. */
+export function MainLayout() {
+  const { env, modules, contentHttp, events } = useShell();
+  const { session, logout } = useSession();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const { navigation, canSee, paletteItems } = useNavigationModel(modules);
+
+  const notifications = useNotifications({ http: contentHttp, events, enabled: true });
+  const push = usePush(notifications.api, notifications.available, env.BASE_URL);
+  const userItems = useUserMenuItems(push);
 
   const name = session?.displayName ?? session?.username ?? '';
 
