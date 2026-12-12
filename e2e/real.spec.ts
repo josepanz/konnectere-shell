@@ -219,6 +219,7 @@ test.describe('@real ecosistema', () => {
     page,
     request,
   }) => {
+    // eslint-disable-next-line sonarjs/no-skipped-tests -- omisión condicional por entorno, no un test deshabilitado
     test.skip(
       process.env.E2E_ADMIN_IDENTITY !== 'keycloak',
       'definir E2E_ADMIN_IDENTITY=keycloak con admin-bff en modo keycloak',
