@@ -1,3 +1,10 @@
+## [1.2.10-next.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.9...v1.2.10-next.1) (2026-12-12)
+
+### Bug Fixes
+
+* **ci:** seguridad en CI (gitleaks, Trivy, jscpd, CodeQL) y refactors de lint con sonarjs ([8e26d9b](https://github.com/josepanz/konnectere-shell/commit/8e26d9b17ba00441c4f374b2654e1335ab61ac9a))
+* **docker:** aplica apk upgrade en la imagen runtime para cerrar CVEs del SO con fix disponible ([a442d9c](https://github.com/josepanz/konnectere-shell/commit/a442d9c9332670b6a52d70b3f6aa84ef2f01de10))
+
 ## [1.2.10-beta.2](https://github.com/josepanz/konnectere-shell/compare/v1.2.10-beta.1...v1.2.10-beta.2) (2026-12-12)
 
 ### Bug Fixes
