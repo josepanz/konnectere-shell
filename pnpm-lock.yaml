@@ -186,20 +186,20 @@ importers:
   .:
     dependencies:
       '@konnectere/admin-web':
-        specifier: npm:@josepanz/konnectere-admin-web@1.0.1
-        version: '@josepanz/konnectere-admin-web@1.0.1(d9bd47784625971d7c00c40ff0fe9a68)'
+        specifier: npm:@josepanz/konnectere-admin-web@1.0.1-next.1
+        version: '@josepanz/konnectere-admin-web@1.0.1-next.1(56508da0b1d6b79837a58bc78bb6f8c6)'
       '@konnectere/auth-web':
-        specifier: npm:@josepanz/konnectere-auth-web@1.0.2
-        version: '@josepanz/konnectere-auth-web@1.0.2(@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
+        specifier: npm:@josepanz/konnectere-auth-web@1.0.2-next.1
+        version: '@josepanz/konnectere-auth-web@1.0.2-next.1(@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
       '@konnectere/content-web':
-        specifier: npm:@josepanz/konnectere-content-web@1.1.0
-        version: '@josepanz/konnectere-content-web@1.1.0(d9bd47784625971d7c00c40ff0fe9a68)'
+        specifier: npm:@josepanz/konnectere-content-web@1.1.0-next.1
+        version: '@josepanz/konnectere-content-web@1.1.0-next.1(56508da0b1d6b79837a58bc78bb6f8c6)'
       '@konnectere/contracts':
         specifier: npm:@josepanz/konnectere-contracts@^1.3.1
         version: '@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))'
       '@konnectere/crm-web':
-        specifier: npm:@josepanz/konnectere-crm-web@1.0.1
-        version: '@josepanz/konnectere-crm-web@1.0.1(d9bd47784625971d7c00c40ff0fe9a68)'
+        specifier: npm:@josepanz/konnectere-crm-web@1.0.1-next.1
+        version: '@josepanz/konnectere-crm-web@1.0.1-next.1(56508da0b1d6b79837a58bc78bb6f8c6)'
       '@konnectere/ui':
         specifier: npm:@josepanz/konnectere-ui@^1.0.2
         version: '@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)'
@@ -730,8 +730,8 @@ packages:
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
-  '@josepanz/konnectere-admin-web@1.0.1':
-    resolution: {integrity: sha512-V4AGNweojpanA9ELSMYgLPZWJpWItHTsEHkwi/5p03r92gWwNOeEwSDsc8cuJRZQSdwIXT4UfKtuZOB/MmCPsQ==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-admin-web/1.0.1/87bc8752c3511b7070d0c996929993c6c3592641}
+  '@josepanz/konnectere-admin-web@1.0.1-next.1':
+    resolution: {integrity: sha512-jSDDh7tYAXactQIAh0kBq7pP8L0trGfdki+YPSEgL6nSseK5Ee90C426RvnSIcFRzOdGEeOU5MgYQseHUfFXrQ==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-admin-web/1.0.1-next.1/274c4f14636af9dea867db34580200e79fc6b409}
     engines: {node: '>=24'}
     peerDependencies:
       '@konnectere/auth-web': ^1.0.1
@@ -744,8 +744,8 @@ packages:
       react-hook-form: ^7.60.0
       react-router: ^8.5.0
 
-  '@josepanz/konnectere-auth-web@1.0.2':
-    resolution: {integrity: sha512-Z4Sh9qorh4xAy0abfwMs/lquoJtpO8/sQMH2KP5Pkf/dy0/OlyWgeZBW85Cr3cK6Bnfa/IP8wUyTmV80rlu3sA==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-auth-web/1.0.2/7b04f680088485fb2ba1a9eaa3d9b35a66a98eaf}
+  '@josepanz/konnectere-auth-web@1.0.2-next.1':
+    resolution: {integrity: sha512-bkGVDUzjS2c4t2BLYLpVeeqmyUKQHG+hppnuxFtKB3lJj+ec861xE8w28OcvuYepoWs7jL+DtJohXDWiKA4r2g==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-auth-web/1.0.2-next.1/ee38646550c9f75911973dd99d1c3b8839b0d518}
     engines: {node: '>=24'}
     peerDependencies:
       '@konnectere/contracts': ^1.1.0
@@ -760,8 +760,8 @@ packages:
   '@josepanz/konnectere-commitlint-config@1.1.0':
     resolution: {integrity: sha512-+thIuXjiL3Ea7XrWMVD34GfrTrCupi2zhpZNL2u6hvMrpgql7F3BJQjjUrTFT93RSQhtCQhovZOcSlEuy1pf2A==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-commitlint-config/1.1.0/0a48078c39453b0b417ac46d6d86916f9156fffa}
 
-  '@josepanz/konnectere-content-web@1.1.0':
-    resolution: {integrity: sha512-r+asTAApVDXiUX2w4NMx1O8HlpRwc+NerIQSHfQohvZf6pyVHzjRDnYtn2+HZBYz1lKhEHpHbE/8OyLwXZ9TqA==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-content-web/1.1.0/11ac672bf24d3310bc4ecb0a87587d07164e36a9}
+  '@josepanz/konnectere-content-web@1.1.0-next.1':
+    resolution: {integrity: sha512-nEmFQaPe7Gi0I8TJkTGm28rctBWb6s7bJFZcZyZBx5gudrJEpLaCWMlAMFR+DtwY7899MTkPjsZ3xruHxySYhA==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-content-web/1.1.0-next.1/1464c48dc498309dc07070463f4cac2f31424c1c}
     engines: {node: '>=24'}
     peerDependencies:
       '@konnectere/auth-web': ^1.0.1
@@ -779,8 +779,8 @@ packages:
     peerDependencies:
       react-router: ^8.5.0
 
-  '@josepanz/konnectere-crm-web@1.0.1':
-    resolution: {integrity: sha512-yjVbAvJ6WBDj3E0QJmYcdRLkDgakhXb4wjdIeEzw2OZaFd+UZOsUgt8qy4T4AQCOSwnUOMshA9+P4nUqBLKJxw==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-crm-web/1.0.1/1005f4ca9177560097981588c83d273a5ead51d9}
+  '@josepanz/konnectere-crm-web@1.0.1-next.1':
+    resolution: {integrity: sha512-pubyMduHQM+Q767tbCDH5KfWHEphKjyNCkF8dZDUyYMs9lyhkmDZk5sT14ZTi/cFJPyOaWTtqwAoOGW7g2hfLA==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-crm-web/1.0.1-next.1/9486acb9b31103485648a72ef53442ce676d6563}
     engines: {node: '>=24'}
     peerDependencies:
       '@konnectere/auth-web': ^1.0.1
@@ -4698,10 +4698,10 @@ snapshots:
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
-  '@josepanz/konnectere-admin-web@1.0.1(d9bd47784625971d7c00c40ff0fe9a68)':
+  '@josepanz/konnectere-admin-web@1.0.1-next.1(56508da0b1d6b79837a58bc78bb6f8c6)':
     dependencies:
       '@hookform/resolvers': 7.0.14(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
-      '@konnectere/auth-web': '@josepanz/konnectere-auth-web@1.0.2(@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
+      '@konnectere/auth-web': '@josepanz/konnectere-auth-web@1.0.2-next.1(@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
       '@konnectere/contracts': '@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))'
       '@konnectere/ui': '@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)'
       '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
@@ -4735,7 +4735,7 @@ snapshots:
       - vest
       - yup
 
-  '@josepanz/konnectere-auth-web@1.0.2(@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@josepanz/konnectere-auth-web@1.0.2-next.1(@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@hookform/resolvers': 7.0.14(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
       '@konnectere/contracts': '@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))'
@@ -4775,10 +4775,10 @@ snapshots:
     dependencies:
       '@commitlint/config-conventional': 21.3.0
 
-  '@josepanz/konnectere-content-web@1.1.0(d9bd47784625971d7c00c40ff0fe9a68)':
+  '@josepanz/konnectere-content-web@1.1.0-next.1(56508da0b1d6b79837a58bc78bb6f8c6)':
     dependencies:
       '@hookform/resolvers': 7.0.14(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
-      '@konnectere/auth-web': '@josepanz/konnectere-auth-web@1.0.2(@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
+      '@konnectere/auth-web': '@josepanz/konnectere-auth-web@1.0.2-next.1(@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
       '@konnectere/contracts': '@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))'
       '@konnectere/ui': '@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)'
       '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
@@ -4817,13 +4817,13 @@ snapshots:
       react-router: 8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       zod: 4.6.7
 
-  '@josepanz/konnectere-crm-web@1.0.1(d9bd47784625971d7c00c40ff0fe9a68)':
+  '@josepanz/konnectere-crm-web@1.0.1-next.1(56508da0b1d6b79837a58bc78bb6f8c6)':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@dnd-kit/utilities': 3.2.2(react@19.3.1)
       '@hookform/resolvers': 7.0.14(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
-      '@konnectere/auth-web': '@josepanz/konnectere-auth-web@1.0.2(@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
+      '@konnectere/auth-web': '@josepanz/konnectere-auth-web@1.0.2-next.1(@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1))(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(ajv@8.20.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
       '@konnectere/contracts': '@josepanz/konnectere-contracts@1.3.1(react-router@8.5.4(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))'
       '@konnectere/ui': '@josepanz/konnectere-ui@1.0.2(@tanstack/react-table@9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)'
       '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
