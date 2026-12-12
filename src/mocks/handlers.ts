@@ -86,7 +86,7 @@ function requireSession(state: MockState): Response | null {
   return state.session ? null : problem(401, 'No autenticado');
 }
 
-export function createHandlers(state: MockState = createMockState()): HttpHandler[] {
+function authHandlers(state: MockState): HttpHandler[] {
   const setSession = (session: Session | null) => {
     state.session = session;
     if (session) storage()?.setItem(STORAGE_KEY, JSON.stringify(session));
@@ -124,7 +124,11 @@ export function createHandlers(state: MockState = createMockState()): HttpHandle
     http.post(`${AUTH}/password/forgot`, () =>
       HttpResponse.json({ accepted: true }, { status: 202 }),
     ),
+  ];
+}
 
+function notificationHandlers(state: MockState): HttpHandler[] {
+  return [
     http.get(
       `${CONTENT}/notifications/me/unread-count`,
       () => requireSession(state) ?? HttpResponse.json({ count: unread(state) }),
@@ -200,4 +204,8 @@ export function createHandlers(state: MockState = createMockState()): HttpHandle
     }),
     http.get(`${CONTENT}/push/vapid-public-key`, () => HttpResponse.json({ key: null })),
   ];
+}
+
+export function createHandlers(state: MockState = createMockState()): HttpHandler[] {
+  return [...authHandlers(state), ...notificationHandlers(state)];
 }
