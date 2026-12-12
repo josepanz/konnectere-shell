@@ -269,6 +269,35 @@ describe('mfe:list y mfe:sync-channel', () => {
     // admin no tiene beta y ya está en latest 1.0.0: no se reinstala.
     expect(deps.log.mock.calls.flat().join('\n')).toMatch(/admin-web.*latest|ya está en 1\.0\.0/s);
   });
+  it('sync-channel fija exactamente la versión del dist-tag aunque sea semver menor (next -> beta)', () => {
+    const deps = fakeDeps({
+      tags: {
+        '@josepanz/konnectere-crm-web': {
+          latest: '1.0.0',
+          beta: '1.0.1-beta.1',
+          next: '1.2.0-next.3',
+        },
+      },
+      branch: 'qa',
+    });
+    add(deps, ['crm'], { channel: 'next' });
+    expect(deps.fs['package.json']).toBeDefined();
+    deps.read = (p) =>
+      p === 'package.json'
+        ? JSON.stringify({
+            dependencies: {
+              '@konnectere/crm-web': 'npm:@josepanz/konnectere-crm-web@1.2.0-next.3',
+            },
+          })
+        : deps.fs[p];
+    deps.pnpm.mockClear();
+    syncChannel(deps, ['beta']);
+    expect(deps.pnpm.mock.calls[0][0]).toEqual([
+      'add',
+      '--save-exact',
+      '@konnectere/crm-web@npm:@josepanz/konnectere-crm-web@1.0.1-beta.1',
+    ]);
+  });
   it('sync-channel sin cambios no instala', () => {
     const deps = setup();
     deps.pnpm.mockClear();
