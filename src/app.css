@@ -2,3 +2,8 @@
 @import '@konnectere/ui/theme.css';
 @source '../node_modules/@konnectere/ui/dist';
 @source '../node_modules/@konnectere/auth-web/dist';
+/* mfe:sources:start */
+@source '../node_modules/@konnectere/admin-web/dist';
+@source '../node_modules/@konnectere/crm-web/dist';
+@source '../node_modules/@konnectere/content-web/dist';
+/* mfe:sources:end */

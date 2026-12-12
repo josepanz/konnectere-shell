@@ -1,7 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const real = process.env.E2E_REAL === 'true';
-const port = 4173;
+// Real: el build sin mocks se sirve en 5173 (los redirect URI del IdP y APP_BASE_URL del auth-bff apuntan ahí).
+// Se usa el build y no `vite dev`: el optimizador de dependencias recarga la página en frío y duplica el render.
+const port = real ? 5173 : 4173;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -25,6 +27,9 @@ export default defineConfig({
     env: {
       VITE_MOCKS: real ? 'false' : 'true',
       DEV_PROXY_AUTH: process.env.DEV_PROXY_AUTH ?? 'http://localhost:3001',
+      DEV_PROXY_ADMIN: process.env.DEV_PROXY_ADMIN ?? 'http://localhost:3002',
+      DEV_PROXY_CRM: process.env.DEV_PROXY_CRM ?? 'http://localhost:3003',
+      DEV_PROXY_CONTENT: process.env.DEV_PROXY_CONTENT ?? 'http://localhost:3004',
     },
   },
 });

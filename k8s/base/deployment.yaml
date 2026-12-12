@@ -1,3 +1,4 @@
+# konnectere:keep (personalizado del shell: web + remotes.json por ambiente)
 # Variante BFF por defecto (puerto 3000, health en /api/<mod>/v1/health).
 # Variante web: usar el componente components/web (puerto 8080, /healthz, volúmenes tmp para nginx).
 apiVersion: apps/v1

@@ -1,3 +1,18 @@
+## [1.2.0-beta.3](https://github.com/josepanz/konnectere-shell/compare/v1.2.0-beta.2...v1.2.0-beta.3) (2026-12-12)
+
+## [1.2.0-beta.2](https://github.com/josepanz/konnectere-shell/compare/v1.2.0-beta.1...v1.2.0-beta.2) (2026-12-12)
+
+### Bug Fixes
+
+* **release:** los bumps chore(mfe) liberan un patch del shell ([b0796ee](https://github.com/josepanz/konnectere-shell/commit/b0796eeff2971157612b5044fbb80398e79ed3d8))
+
+## [1.2.0-beta.1](https://github.com/josepanz/konnectere-shell/compare/v1.1.0...v1.2.0-beta.1) (2026-12-12)
+
+### Features
+
+* **mfe:** CLI mfe:add, mfe:remove, mfe:list y mfe:sync-channel con tests ([8cc70b3](https://github.com/josepanz/konnectere-shell/commit/8cc70b369b0e210dc6eddd0183e63e85dedfeae9))
+* **modules:** registrar admin, crm y content (latest) con mfe:add y tests de composición ([6333249](https://github.com/josepanz/konnectere-shell/commit/63332493815515ff1c5f5eb8d928db4a0a1e0a13))
+
 ## [1.1.0](https://github.com/josepanz/konnectere-shell/compare/v1.0.0...v1.1.0) (2026-12-12)
 
 ### Features

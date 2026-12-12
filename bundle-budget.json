@@ -1,0 +1,27 @@
+{
+  "dist": "dist",
+  "entries": [
+    {
+      "name": "js",
+      "include": ["assets/**/*.js"],
+      "exclude": ["**/remoteEntry*.js"],
+      "gzipKb": 666,
+      "brotliKb": 502
+    },
+    {
+      "name": "css",
+      "include": ["assets/**/*.css"],
+      "gzipKb": 10.2,
+      "brotliKb": 8.7,
+      "optional": true
+    },
+    {
+      "name": "remoteEntry",
+      "include": ["**/remoteEntry*.js"],
+      "gzipKb": 8.2,
+      "brotliKb": 7.5,
+      "optional": true
+    }
+  ],
+  "_comment": "Medido 2026-12-12 con los 4 MFEs registrados (js 578.66/436.28, css 8.83/7.53, remoteEntry 7.08/6.49 KB gzip/brotli) + 15%."
+}
