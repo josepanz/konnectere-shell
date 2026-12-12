@@ -19,7 +19,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compareSemver } from './drift.mjs';
-import { CHANNELS, CHANNEL_BY_BRANCH, installedVersion } from './lib.mjs';
+import { CHANNELS, CHANNEL_BY_BRANCH, aliasPackage, installedVersion } from './lib.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ENVS = ['develop', 'qa', 'production'];
@@ -75,9 +75,16 @@ function insertBetween(source, [start, end], line) {
   const block = source.slice(a + start.length, b);
   if (block.split('\n').some((l) => l.trim() === line.trim())) return source;
   // La indentación de las líneas nuevas es la del marcador de inicio.
-  const indent = /([ \t]*)$/.exec(source.slice(0, a))?.[1] ?? '';
-  const content = block.replace(/\s+$/, '');
+  const indent = trailingBlanks(source.slice(0, a));
+  const content = block.trimEnd();
   return `${source.slice(0, a + start.length)}${content}\n${indent}${line.trim()}\n${indent}${source.slice(b)}`;
+}
+
+/** Espacios y tabuladores al final de un texto (la indentación de la línea del marcador). */
+function trailingBlanks(text) {
+  let i = text.length;
+  while (i > 0 && (text[i - 1] === ' ' || text[i - 1] === '\t')) i -= 1;
+  return text.slice(i);
 }
 
 function removeBetween(source, [start, end], match) {
@@ -277,7 +284,7 @@ export function listRows(deps, { offline = false } = {}) {
   const all = { ...pkgJson.devDependencies, ...pkgJson.dependencies };
   return registeredAliases(deps.read(REGISTRY)).map((alias) => {
     const spec = all[alias] ?? '';
-    const pkg = /^npm:(@[^@]+\/[^@]+)@/.exec(spec)?.[1] ?? '';
+    const pkg = aliasPackage(spec) ?? '';
     const installed = deps.installed(alias) ?? installedVersion(spec);
     const channel = channelOfVersion(installed);
     let latestOfChannel;
@@ -311,7 +318,7 @@ export function syncChannel(deps, positional) {
   const entries = [];
   for (const alias of registeredAliases(deps.read(REGISTRY))) {
     const spec = all[alias] ?? '';
-    const pkg = /^npm:(@[^@]+\/[^@]+)@/.exec(spec)?.[1];
+    const pkg = aliasPackage(spec);
     if (!pkg) continue;
     const picked = pickVersion(deps.distTags(pkg), channel);
     if (picked.fallback) {
