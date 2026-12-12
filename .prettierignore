@@ -1,0 +1,7 @@
+dist
+coverage
+CHANGELOG.md
+pnpm-lock.yaml
+compose/keycloak/konnectere-realm.json
+dist-e2e
+public/mockServiceWorker.js

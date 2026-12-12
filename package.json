@@ -1,0 +1,83 @@
+{
+  "name": "konnectere-shell",
+  "version": "0.0.0",
+  "private": true,
+  "description": "konnectere: aplicación host que compone los micro frontends",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/josepanz/konnectere-shell.git"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:mocks": "VITE_MOCKS=true vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "e2e:real": "E2E_REAL=true playwright test --grep @real",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify:forbidden": "node scripts/check-forbidden.mjs",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm verify:forbidden",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@konnectere/auth-web": "npm:@josepanz/konnectere-auth-web@^1.0.0",
+    "@konnectere/contracts": "npm:@josepanz/konnectere-contracts@^1.2.0",
+    "@konnectere/ui": "npm:@josepanz/konnectere-ui@^1.0.1",
+    "@module-federation/runtime": "2.9.7",
+    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-table": "9.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.93.0",
+    "react-router": "8.5.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@konnectere/commitlint-config": "npm:@josepanz/konnectere-commitlint-config@^1.1.0",
+    "@konnectere/eslint-config": "npm:@josepanz/konnectere-eslint-config@^1.1.0",
+    "@konnectere/prettier-config": "npm:@josepanz/konnectere-prettier-config@^1.1.0",
+    "@konnectere/tsconfig": "npm:@josepanz/konnectere-tsconfig@^1.1.0",
+    "@module-federation/vite": "1.26.0",
+    "@playwright/test": "1.66.0",
+    "@semantic-release/changelog": "^7.0.0",
+    "@semantic-release/git": "^11.0.1",
+    "@semantic-release/github": "^12.0.11",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "^26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "conventional-changelog-conventionalcommits": "^10.4.1",
+    "eslint": "10.17.0",
+    "husky": "9.1.7",
+    "jsdom": "31.2.0",
+    "lint-staged": "17.7.0",
+    "msw": "3.0.10",
+    "prettier": "3.10.2",
+    "semantic-release": "26.0.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  },
+  "prettier": "@konnectere/prettier-config",
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml,css}": "prettier --write"
+  }
+}
