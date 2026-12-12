@@ -7,45 +7,38 @@
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHANNEL_BY_BRANCH, aliasPackage, installedVersion } from './lib.mjs';
+import { CHANNEL_BY_BRANCH, installedVersion } from './lib.mjs';
 
 export const LABEL = 'mfe-drift';
 export const ISSUE_TITLE = 'Atraso de MFEs respecto a su canal';
 const REGISTRY = 'https://npm.pkg.github.com';
 const MFE_DEP = /^@konnectere\/[a-z0-9-]+-web$/;
 
-function parseSemver(v) {
-  const [core, pre] = v.split('-', 2);
-  return { nums: core.split('.').map(Number), pre: pre ? pre.split('.') : [] };
-}
-
-function comparePrereleaseId(p, q) {
-  const pn = /^\d+$/.test(p);
-  const qn = /^\d+$/.test(q);
-  if (pn && qn) return Number(p) - Number(q);
-  if (pn !== qn) return pn ? -1 : 1;
-  if (p === q) return 0;
-  return p < q ? -1 : 1;
-}
-
-function comparePrerelease(a, b) {
-  // Sin prerrelease es mayor que con prerrelease.
-  if (a.length === 0 || b.length === 0) return Math.sign(b.length - a.length);
-  for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
-    if (a[i] === undefined) return -1;
-    if (b[i] === undefined) return 1;
-    const diff = comparePrereleaseId(a[i], b[i]);
-    if (diff !== 0) return diff;
-  }
-  return 0;
-}
-
 /** Compara dos semver (con prerrelease). Devuelve <0, 0 o >0. */
 export function compareSemver(a, b) {
-  const x = parseSemver(a);
-  const y = parseSemver(b);
+  const parse = (v) => {
+    const [core, pre] = v.split('-', 2);
+    return { nums: core.split('.').map(Number), pre: pre ? pre.split('.') : [] };
+  };
+  const x = parse(a);
+  const y = parse(b);
   for (let i = 0; i < 3; i += 1) if (x.nums[i] !== y.nums[i]) return x.nums[i] - y.nums[i];
-  return comparePrerelease(x.pre, y.pre);
+  if (x.pre.length === 0 && y.pre.length === 0) return 0;
+  if (x.pre.length === 0) return 1;
+  if (y.pre.length === 0) return -1;
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i += 1) {
+    const p = x.pre[i];
+    const q = y.pre[i];
+    if (p === undefined) return -1;
+    if (q === undefined) return 1;
+    const pn = /^\d+$/.test(p);
+    const qn = /^\d+$/.test(q);
+    if (pn && qn) {
+      if (Number(p) !== Number(q)) return Number(p) - Number(q);
+    } else if (pn !== qn) return pn ? -1 : 1;
+    else if (p !== q) return p < q ? -1 : 1;
+  }
+  return 0;
 }
 
 /** MFEs registrados en un package.json: { alias, pkg, installed }. */
@@ -54,7 +47,7 @@ export function registeredMfes(packageJson) {
   const out = [];
   for (const [alias, spec] of Object.entries(deps)) {
     if (!MFE_DEP.test(alias)) continue;
-    const pkg = aliasPackage(spec);
+    const pkg = /^npm:(@[^@]+\/[^@]+)@/.exec(spec)?.[1];
     if (pkg) out.push({ alias, pkg, installed: installedVersion(spec), spec });
   }
   return out;
@@ -99,7 +92,8 @@ function distTags(pkg) {
   }
 }
 
-function collectRows() {
+function main() {
+  const dryRun = process.argv.includes('--dry-run');
   const rows = [];
   const tagCache = new Map();
   for (const branch of Object.keys(CHANNEL_BY_BRANCH)) {
@@ -113,10 +107,13 @@ function collectRows() {
       rows.push({ branch, ...mfe, tagVersion: tagCache.get(mfe.pkg)[CHANNEL_BY_BRANCH[branch]] });
     }
   }
-  return rows;
-}
-
-function syncIssue(drift, body) {
+  const drift = computeDrift(rows);
+  console.log(`[mfe-drift] ${rows.length} combinaciones revisadas, ${drift.length} con atraso.`);
+  const body = renderIssueBody(drift, new Date().toISOString().slice(0, 10));
+  if (dryRun) {
+    console.log(drift.length ? body : 'Sin atraso: se cerraría el issue.');
+    return;
+  }
   const repo = process.env.GITHUB_REPOSITORY;
   run('gh', [
     'label',
@@ -176,19 +173,6 @@ function syncIssue(drift, body) {
     ]);
     console.log(`[mfe-drift] sin atraso: issue #${found.number} cerrado.`);
   } else console.log('[mfe-drift] sin atraso y sin issue abierto.');
-}
-
-function main() {
-  const dryRun = process.argv.includes('--dry-run');
-  const rows = collectRows();
-  const drift = computeDrift(rows);
-  console.log(`[mfe-drift] ${rows.length} combinaciones revisadas, ${drift.length} con atraso.`);
-  const body = renderIssueBody(drift, new Date().toISOString().slice(0, 10));
-  if (dryRun) {
-    console.log(drift.length ? body : 'Sin atraso: se cerraría el issue.');
-    return;
-  }
-  syncIssue(drift, body);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
