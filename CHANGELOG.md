@@ -1,3 +1,15 @@
+## [1.2.9-next.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.8...v1.2.9-next.1) (2026-12-12)
+
+### Bug Fixes
+
+* **ci:** el deploy de GitLab fija la versión de la imagen ([dec31a9](https://github.com/josepanz/konnectere-shell/commit/dec31a9eb9b528522d93757c6af73f8dba581f3d))
+
+## [1.2.9-beta.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.8...v1.2.9-beta.1) (2026-12-12)
+
+### Bug Fixes
+
+* **ci:** el deploy de GitLab fija la versión de la imagen ([dec31a9](https://github.com/josepanz/konnectere-shell/commit/dec31a9eb9b528522d93757c6af73f8dba581f3d))
+
 ## [1.2.8](https://github.com/josepanz/konnectere-shell/compare/v1.2.7...v1.2.8) (2026-12-12)
 
 ### Bug Fixes
