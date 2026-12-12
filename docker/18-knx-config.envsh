@@ -1,0 +1,62 @@
+#!/bin/sh
+# konnectere:keep
+# Se ejecuta (source) por el entrypoint de nginx antes de procesar las plantillas (.envsh).
+# 1) Genera config/env.js (window.__KNX_ENV__) desde variables de entorno: una sola imagen para todos los ambientes.
+# 2) Deja config/remotes.json (montado en /etc/knx/remotes.json, o REMOTES_JSON, o `[]`).
+# 3) Deriva CSP_REMOTE_ORIGINS (orígenes de los remotes) y los upstreams por BFF para nginx.
+
+CONFIG_DIR="${KNX_CONFIG_DIR:-/usr/share/nginx/html/config}"
+mkdir -p "$CONFIG_DIR" 2>/dev/null || true
+
+knx_json_escape() {
+  printf '%s' "$1" | tr -d '\r\n' | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
+}
+
+{
+  echo "// Generado al arrancar el contenedor desde variables de entorno. No editar."
+  echo "window.__KNX_ENV__ = {"
+  for knx_name in APP_NAME DEFAULT_BRAND MF_ENABLED REMOTES_URL SENTRY_DSN ENVIRONMENT; do
+    eval "knx_value=\${$knx_name-}"
+    if [ -n "$knx_value" ]; then
+      printf '  "%s": "%s",\n' "$knx_name" "$(knx_json_escape "$knx_value")"
+    fi
+  done
+  echo "};"
+} > "$CONFIG_DIR/env.js"
+
+if [ -f /etc/knx/remotes.json ]; then
+  cp /etc/knx/remotes.json "$CONFIG_DIR/remotes.json"
+elif [ -n "${REMOTES_JSON-}" ]; then
+  printf '%s\n' "$REMOTES_JSON" > "$CONFIG_DIR/remotes.json"
+elif [ ! -f "$CONFIG_DIR/remotes.json" ]; then
+  echo '[]' > "$CONFIG_DIR/remotes.json"
+fi
+
+# Orígenes permitidos por la CSP: los de remotes.json + CSP_EXTRA_ORIGINS. Sólo se aceptan orígenes bien formados.
+knx_origins="$(
+  {
+    grep -oE '"url"[[:space:]]*:[[:space:]]*"https?://[^/"]+' "$CONFIG_DIR/remotes.json" 2>/dev/null \
+      | sed -E 's/.*"(https?:\/\/[^\/"]+)$/\1/'
+    printf '%s\n' ${CSP_EXTRA_ORIGINS-} | tr ' ' '\n'
+  } | grep -E '^https?://[A-Za-z0-9._:-]+$' | sort -u | tr '\n' ' '
+)"
+export CSP_REMOTE_ORIGINS="${knx_origins}"
+
+# Resolver DNS de nginx (para los proxy_pass con variable): el del propio contenedor/pod salvo que se fije DNS_RESOLVER.
+if [ -z "${DNS_RESOLVER-}" ]; then
+  knx_ns="$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf 2>/dev/null)"
+  case "$knx_ns" in
+    '') knx_ns=127.0.0.11 ;;
+    *:*) knx_ns="[$knx_ns]" ;;
+  esac
+  export DNS_RESOLVER="$knx_ns"
+fi
+unset knx_ns
+
+# Proxy /api/* opcional: un upstream general y/o uno por BFF (ADR 0003).
+export API_UPSTREAM="${API_UPSTREAM-}"
+export AUTH_UPSTREAM="${AUTH_UPSTREAM:-$API_UPSTREAM}"
+export ADMIN_UPSTREAM="${ADMIN_UPSTREAM:-$API_UPSTREAM}"
+export CRM_UPSTREAM="${CRM_UPSTREAM:-$API_UPSTREAM}"
+export CONTENT_UPSTREAM="${CONTENT_UPSTREAM:-$API_UPSTREAM}"
+unset knx_name knx_value knx_origins

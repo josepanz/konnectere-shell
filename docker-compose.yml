@@ -1,0 +1,27 @@
+# Compose de dev: levanta SÓLO el shell (imagen de producción) contra los BFF locales que corren en el host.
+# El ecosistema completo (Postgres, Redis, IdP, BFFs) vive en konnectere-platform/compose.
+#   NPM_TOKEN=$(gh auth token) docker compose up --build
+# Shell en http://localhost:8080 ; los BFF se esperan en el host (puertos 3001-3004).
+services:
+  shell:
+    build:
+      context: .
+      secrets: [npm_token]
+    image: konnectere-shell:dev
+    ports:
+      - '8080:8080'
+    environment:
+      APP_NAME: Konnectere (compose)
+      ENVIRONMENT: development
+      DEFAULT_BRAND: default
+      MF_ENABLED: 'false'
+      AUTH_UPSTREAM: http://host.docker.internal:3001
+      ADMIN_UPSTREAM: http://host.docker.internal:3002
+      CRM_UPSTREAM: http://host.docker.internal:3003
+      CONTENT_UPSTREAM: http://host.docker.internal:3004
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+
+secrets:
+  npm_token:
+    environment: NPM_TOKEN
