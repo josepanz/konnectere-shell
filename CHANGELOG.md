@@ -1,3 +1,9 @@
+## [1.2.3-beta.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.2...v1.2.3-beta.1) (2026-12-12)
+
+### Bug Fixes
+
+* **deps:** actualiza ui a 1.0.2 y contracts a 1.3.1 (peers de auth-web) ([efdbead](https://github.com/josepanz/konnectere-shell/commit/efdbead1b3a486a0814a714adb0cf80dc66ecaf8))
+
 ## [1.2.2](https://github.com/josepanz/konnectere-shell/compare/v1.2.1...v1.2.2) (2026-12-12)
 
 ## [1.2.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.0...v1.2.1) (2026-12-12)
