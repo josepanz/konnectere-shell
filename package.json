@@ -1,6 +1,6 @@
 {
   "name": "konnectere-shell",
-  "version": "1.1.0-dev.1",
+  "version": "1.1.0",
   "private": true,
   "description": "konnectere: aplicación host que compone los micro frontends",
   "license": "MIT",
