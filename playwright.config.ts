@@ -18,18 +18,32 @@ export default defineConfig({
   grepInvert: real ? undefined : /@real/,
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    // Build con MSW embebido (VITE_MOCKS) servido con preview: más estable que el dev server en frío.
-    command: `pnpm exec vite build --outDir dist-e2e && pnpm exec vite preview --outDir dist-e2e --port ${port} --strictPort`,
-    url: `http://localhost:${port}`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-    env: {
-      VITE_MOCKS: real ? 'false' : 'true',
-      DEV_PROXY_AUTH: process.env.DEV_PROXY_AUTH ?? 'http://localhost:3001',
-      DEV_PROXY_ADMIN: process.env.DEV_PROXY_ADMIN ?? 'http://localhost:3002',
-      DEV_PROXY_CRM: process.env.DEV_PROXY_CRM ?? 'http://localhost:3003',
-      DEV_PROXY_CONTENT: process.env.DEV_PROXY_CONTENT ?? 'http://localhost:3004',
+  webServer: [
+    {
+      // Build con MSW embebido (VITE_MOCKS) servido con preview: más estable que el dev server en frío.
+      command: `pnpm exec vite build --outDir dist-e2e && node e2e/prepare-dist.mjs && pnpm exec vite preview --outDir dist-e2e --port ${port} --strictPort`,
+      url: `http://localhost:${port}`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+      env: {
+        VITE_MOCKS: real ? 'false' : 'true',
+        DEV_PROXY_AUTH: process.env.DEV_PROXY_AUTH ?? 'http://localhost:3001',
+        DEV_PROXY_ADMIN: process.env.DEV_PROXY_ADMIN ?? 'http://localhost:3002',
+        DEV_PROXY_CRM: process.env.DEV_PROXY_CRM ?? 'http://localhost:3003',
+        DEV_PROXY_CONTENT: process.env.DEV_PROXY_CONTENT ?? 'http://localhost:3004',
+      },
     },
-  },
+    // Remote de prueba de Module Federation (fixture e2e/remote-fixture) para `e2e/federation.spec.ts`.
+    ...(real
+      ? []
+      : [
+          {
+            command:
+              'pnpm exec vite build --config e2e/remote-fixture/vite.config.ts && pnpm exec vite preview --config e2e/remote-fixture/vite.config.ts --port 4175 --strictPort',
+            url: 'http://localhost:4175/remoteEntry.js',
+            reuseExistingServer: !process.env.CI,
+            timeout: 120_000,
+          },
+        ]),
+  ],
 });
