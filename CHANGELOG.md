@@ -1,3 +1,5 @@
+## [1.2.2-next.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.1...v1.2.2-next.1) (2026-12-12)
+
 ## [1.2.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.0...v1.2.1) (2026-12-12)
 
 ### Bug Fixes
