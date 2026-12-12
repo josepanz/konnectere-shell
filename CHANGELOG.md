@@ -1,3 +1,9 @@
+## [1.2.3-next.2](https://github.com/josepanz/konnectere-shell/compare/v1.2.3-next.1...v1.2.3-next.2) (2026-12-12)
+
+### Bug Fixes
+
+* **deps:** fija los MFEs y auth-web de qa en el canal next ([2d99c69](https://github.com/josepanz/konnectere-shell/commit/2d99c69ecc5b6ffa5336d4522530bb93a781fde3))
+
 ## [1.2.3-next.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.2...v1.2.3-next.1) (2026-12-12)
 
 ### Bug Fixes
