@@ -128,6 +128,13 @@ El ecosistema completo (Postgres, Redis, IdP, BFFs) se levanta con el compose de
 NPM_TOKEN=$(gh auth token) docker compose up --build    # http://localhost:8080
 ```
 
+### E2E de Module Federation (`pnpm e2e`, `e2e/federation.spec.ts`)
+
+Carga un remote real en el navegador: `e2e/remote-fixture` se compila con `@module-federation/vite` (mismo contrato que el
+`build:remote` de los MFEs), se sirve en `:4175` y el shell se configura con `window.__KNX_ENV__` (`MF_ENABLED=true`) y un
+registro de remotes generado en `dist-e2e/config` (`e2e/prepare-dist.mjs`). Cubre: remote cargado y compartiendo la sesión
+(`@konnectere/auth-web` singleton), remote caído (el shell arranca y muestra «módulo no disponible») y registro inválido.
+
 ### E2E real del ecosistema (`pnpm e2e:real`)
 
 Spec `@real` (`e2e/real.spec.ts`), sólo con `E2E_REAL=true`: login local (admin del seed), login por Keycloak
