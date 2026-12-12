@@ -53,9 +53,9 @@
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
-    "@konnectere/commitlint-config": "npm:@josepanz/konnectere-commitlint-config@^1.1.0",
-    "@konnectere/eslint-config": "npm:@josepanz/konnectere-eslint-config@^1.1.0",
-    "@konnectere/prettier-config": "npm:@josepanz/konnectere-prettier-config@^1.1.0",
+    "@konnectere/commitlint-config": "npm:@josepanz/konnectere-commitlint-config@^1.5.0",
+    "@konnectere/eslint-config": "npm:@josepanz/konnectere-eslint-config@^1.5.0",
+    "@konnectere/prettier-config": "npm:@josepanz/konnectere-prettier-config@^1.5.0",
     "@konnectere/tsconfig": "npm:@josepanz/konnectere-tsconfig@^1.1.0",
     "@module-federation/vite": "1.26.0",
     "@playwright/test": "1.66.0",

@@ -6,6 +6,7 @@ import {
   type Permission,
 } from '@konnectere/contracts';
 import { prepareNavItems } from '@konnectere/ui';
+import { trimTrailingSlashes } from '@/lib/path';
 import type { ComposedModules, ModuleFailure } from './types';
 
 function describeIssues(error: {
@@ -109,5 +110,5 @@ export function requiredPermissionFor(
 export function absoluteRoutePath(basePath: string, path: string | undefined): string {
   if (path === undefined || path === '') return basePath;
   if (path.startsWith('/')) return path;
-  return `${basePath.replace(/\/+$/, '')}/${path}`;
+  return `${trimTrailingSlashes(basePath)}/${path}`;
 }

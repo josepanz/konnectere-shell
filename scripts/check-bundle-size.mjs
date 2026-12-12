@@ -15,29 +15,34 @@ import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 
 export const MARKER = '<!-- konnectere-bundle-size -->';
 
+/** Traduce el `*` en la posición i: devuelve el fragmento de regex y cuántos caracteres consume. */
+function starToRegex(glob, i) {
+  if (glob[i + 1] !== '*') return ['[^/]*', 1];
+  if (glob[i + 2] === '/') return ['(?:.*/)?', 3];
+  return ['.*', 2];
+}
+
 /** Convierte un glob (`**`, `*`, `?`, `{a,b}`) a RegExp sobre rutas con `/`. */
 export function globToRegExp(glob) {
   let out = '';
   let braces = 0;
-  for (let i = 0; i < glob.length; i += 1) {
+  let i = 0;
+  while (i < glob.length) {
     const c = glob[i];
+    let consumed = 1;
     if (c === '*') {
-      if (glob[i + 1] === '*') {
-        i += 1;
-        if (glob[i + 1] === '/') {
-          i += 1;
-          out += '(?:.*/)?';
-        } else out += '.*';
-      } else out += '[^/]*';
-    } else if (c === '?') out += '[^/]';
-    else if (c === '{') {
+      const [piece, length] = starToRegex(glob, i);
+      out += piece;
+      consumed = length;
+    } else if (c === '{') {
       braces += 1;
       out += '(?:';
     } else if (c === '}' && braces > 0) {
       braces -= 1;
       out += ')';
     } else if (c === ',' && braces > 0) out += '|';
-    else out += c.replace(/[.+^$()|[\]\\]/g, '\\$&');
+    else out += c === '?' ? '[^/]' : c.replace(/[.+^$()|[\]\\]/g, '\\$&');
+    i += consumed;
   }
   return new RegExp(`^${out}$`);
 }
