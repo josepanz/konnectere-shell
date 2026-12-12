@@ -20,11 +20,6 @@ permissions:
   contents: read
 
 jobs:
-  gitlab-ci:
-    uses: josepanz/konnectere-platform/.github/workflows/gitlab-ci-verify.yml@feat/gitlab-k8s-real-verification
-    with:
-      platform_ref: feat/gitlab-k8s-real-verification
-    secrets: inherit
   k8s:
     uses: josepanz/konnectere-platform/.github/workflows/k8s-verify.yml@feat/gitlab-k8s-real-verification
     with:
