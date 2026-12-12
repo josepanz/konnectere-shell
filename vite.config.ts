@@ -19,7 +19,15 @@ const SHARED = [
   '@tanstack/react-query',
   '@konnectere/ui',
   '@konnectere/contracts',
+  // Los remotes comparten la sesión (SessionProvider/useSession): una copia propia rompería el contexto de React.
+  '@konnectere/auth-web',
 ] as const;
+
+/** Rango semver del `package.json`; los alias `npm:` (MFEs) no son un rango válido: sin restricción de versión. */
+const requiredVersionOf = (name: string): string | false => {
+  const spec = pkg.dependencies[name];
+  return spec && !spec.startsWith('npm:') ? spec : false;
+};
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -49,7 +57,7 @@ export default defineConfig(({ mode }) => {
               shared: Object.fromEntries(
                 SHARED.map((name) => [
                   name,
-                  { singleton: true, requiredVersion: pkg.dependencies[name] ?? false },
+                  { singleton: true, requiredVersion: requiredVersionOf(name) },
                 ]),
               ),
             }),
