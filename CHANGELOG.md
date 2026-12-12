@@ -1,3 +1,9 @@
+## [1.2.0-beta.2](https://github.com/josepanz/konnectere-shell/compare/v1.2.0-beta.1...v1.2.0-beta.2) (2026-12-12)
+
+### Bug Fixes
+
+* **release:** los bumps chore(mfe) liberan un patch del shell ([b0796ee](https://github.com/josepanz/konnectere-shell/commit/b0796eeff2971157612b5044fbb80398e79ed3d8))
+
 ## [1.2.0-beta.1](https://github.com/josepanz/konnectere-shell/compare/v1.1.0...v1.2.0-beta.1) (2026-12-12)
 
 ### Features
