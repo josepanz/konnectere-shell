@@ -27,6 +27,12 @@ flowchart LR
   Shell --> UI["@konnectere/ui"]
 ```
 
+## Documentación
+
+Guía técnica en [`docs/guide/`](docs/guide/README.md): [pantallas y rutas](docs/guide/pantallas.md),
+[configuración runtime y de build](docs/guide/configuracion.md) e [implementación](docs/guide/implementacion.md)
+(desarrollo, Module Federation, CLI `pnpm mfe:*`, canales y creación de un MFE nuevo).
+
 ## Qué hace
 
 - **Composición**: valida cada manifest con el esquema del contrato al arrancar; un manifest inválido, un `init`
