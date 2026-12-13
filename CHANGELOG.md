@@ -1,3 +1,11 @@
+## [1.5.0](https://github.com/josepanz/konnectere-shell/compare/v1.4.1...v1.5.0) (2026-12-13)
+
+### Features
+
+* **brand:** marca desde config (BRAND / BRAND_URL) y overrides de textos al arrancar ([678ccf0](https://github.com/josepanz/konnectere-shell/commit/678ccf02ef04c6321192dc4d81fc516bc18d3101))
+* **config:** variables de marca e idioma en contenedor, ConfigMap y ejemplos ([73e9cd0](https://github.com/josepanz/konnectere-shell/commit/73e9cd0a741b0881a804da8f1dd550466bb89e61))
+* **i18n:** provider único, selector de idioma, textos del shell y navegación re-traducible ([15fb623](https://github.com/josepanz/konnectere-shell/commit/15fb6230d0ed646926519fd2abac86b16c698f75))
+
 ## [1.4.1](https://github.com/josepanz/konnectere-shell/compare/v1.4.0...v1.4.1) (2026-12-13)
 
 ## [1.4.0](https://github.com/josepanz/konnectere-shell/compare/v1.3.1...v1.4.0) (2026-12-13)
