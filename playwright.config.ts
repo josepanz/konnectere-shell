@@ -16,7 +16,8 @@ export default defineConfig({
   // Los specs `@real` necesitan compose + auth-bff: sólo corren con E2E_REAL=true.
   grep: real ? /@real/ : undefined,
   grepInvert: real ? undefined : /@real/,
-  use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
+  // locale es-ES: sin DEFAULT_LOCALE el shell sigue el idioma del navegador; los specs existentes esperan español.
+  use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure', locale: 'es-ES' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {

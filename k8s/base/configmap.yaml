@@ -7,6 +7,16 @@ data:
   # Config runtime del shell (se vuelca en /config/env.js al arrancar el contenedor).
   APP_NAME: Konnectere
   DEFAULT_BRAND: default
+  # Marca propia (opcional). BRAND = JSON inline (gana); BRAND_URL = URL de un JSON (p. ej. /config/brand.json, montado desde
+  # el ConfigMap opcional konnectere-shell-branding). Si falla la validación o la descarga se usa DEFAULT_BRAND.
+  # Ejemplo: BRAND: '{"id":"acme","name":"Acme","title":"Acme Portal","logoUrl":"/config/logo.svg","light":{"primary":"oklch(0.55 0.2 260)"}}'
+  BRAND: ''
+  BRAND_URL: ''
+  # Idioma: DEFAULT_LOCALE (vacío = idioma del navegador si está soportado, si no es), SUPPORTED_LOCALES en CSV
+  # (vacío = es,en y los idiomas de los overrides) e I18N_OVERRIDES_URL (JSON { idioma: { namespace: { clave: texto } } }).
+  DEFAULT_LOCALE: ''
+  SUPPORTED_LOCALES: ''
+  I18N_OVERRIDES_URL: ''
   MF_ENABLED: 'false'
   REMOTES_URL: /config/remotes.json
   # CSP: orígenes extra permitidos además de los de remotes.json (separados por espacio).

@@ -3,6 +3,10 @@
 window.__KNX_ENV__ = {
   APP_NAME: 'Konnectere',
   DEFAULT_BRAND: 'default',
+  // BRAND: { id: 'acme', name: 'Acme', title: 'Acme Portal' },   // marca inline (o BRAND_URL: '/config/brand.json')
+  // DEFAULT_LOCALE: 'es',
+  // SUPPORTED_LOCALES: 'es,en',
+  // I18N_OVERRIDES_URL: '/config/i18n-overrides.json',
   MF_ENABLED: 'false',
   REMOTES_URL: '/config/remotes.json',
   ENVIRONMENT: 'development',
