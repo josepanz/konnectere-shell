@@ -16,17 +16,26 @@ ese archivo.
 `src/config/env.ts` valida el objeto con zod. Si un valor es inválido, el arranque falla con
 «No se pudo iniciar la aplicación» y el detalle por variable. Las claves ausentes toman el default.
 
-| Clave           | Tipo                              | Default                | Ejemplo                           | Descripción                                                                                                                         |
-| --------------- | --------------------------------- | ---------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `APP_NAME`      | string no vacío                   | `Konnectere`           | `"Mi plataforma"`                 | Título de la pestaña, bienvenida y pantalla «Acerca de».                                                                            |
-| `DEFAULT_BRAND` | string no vacío                   | `default`              | `"emerald"`                       | Marca inicial de `@konnectere/ui`. Si no coincide con una marca registrada, se usa la marca por defecto.                            |
-| `MF_ENABLED`    | `"true"` / `"false"` (o booleano) | `false`                | `"true"`                          | Activa la carga de remotes en runtime (Module Federation). Ver [implementacion.md](implementacion.md#module-federation-en-runtime). |
-| `REMOTES_URL`   | URL relativa o absoluta           | `/config/remotes.json` | `"/config/remotes.json"`          | Dónde se descarga el registro de remotes. Sólo se usa con `MF_ENABLED=true`.                                                        |
-| `SENTRY_DSN`    | URL válida (opcional)             | —                      | `"https://ingesta.example.com/1"` | Si el operador carga el SDK de Sentry en la página, lo inicializa. Sin SDK no hace nada.                                            |
-| `ENVIRONMENT`   | string no vacío                   | `development`          | `"qa"`                            | Etiqueta de ambiente. Se muestra en «Acerca de» y se entrega a los MFE.                                                             |
+| Clave                | Tipo                              | Default                            | Ejemplo                           | Descripción                                                                                                                         |
+| -------------------- | --------------------------------- | ---------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_NAME`           | string no vacío                   | `Konnectere`                       | `"Mi plataforma"`                 | Título de la pestaña, bienvenida y pantalla «Acerca de».                                                                            |
+| `DEFAULT_BRAND`      | string no vacío                   | `default`                          | `"emerald"`                       | Marca inicial de `@konnectere/ui`. Si no coincide con una marca registrada, se usa la marca por defecto.                            |
+| `BRAND`              | objeto JSON o texto JSON          | —                                  | `{"id":"acme","name":"Acme"}`     | Marca propia inline. Gana sobre `BRAND_URL`. Se valida con `brandFromConfig` (ver sección 6).                                       |
+| `BRAND_URL`          | URL relativa o absoluta           | —                                  | `"/config/brand.json"`            | JSON de marca descargado al arrancar (timeout 5 s). Si falla, se usa `DEFAULT_BRAND`.                                               |
+| `DEFAULT_LOCALE`     | idioma BCP-47                     | — (idioma del navegador, o `es`)   | `"en"`                            | Idioma inicial. La elección guardada del usuario (`localStorage['knx_locale']`) gana.                                               |
+| `SUPPORTED_LOCALES`  | CSV de idiomas (o arreglo)        | `es,en` + idiomas de los overrides | `"es,en,pt-BR"`                   | Idiomas del selector. Un idioma sin catálogo cae en `es` texto por texto.                                                           |
+| `I18N_OVERRIDES_URL` | URL relativa o absoluta           | —                                  | `"/config/i18n-overrides.json"`   | JSON `{ idioma: { namespace: { clave: texto } } }` para renombrar textos sin recompilar (ver sección 7).                            |
+| `MF_ENABLED`         | `"true"` / `"false"` (o booleano) | `false`                            | `"true"`                          | Activa la carga de remotes en runtime (Module Federation). Ver [implementacion.md](implementacion.md#module-federation-en-runtime). |
+| `REMOTES_URL`        | URL relativa o absoluta           | `/config/remotes.json`             | `"/config/remotes.json"`          | Dónde se descarga el registro de remotes. Sólo se usa con `MF_ENABLED=true`.                                                        |
+| `SENTRY_DSN`         | URL válida (opcional)             | —                                  | `"https://ingesta.example.com/1"` | Si el operador carga el SDK de Sentry en la página, lo inicializa. Sin SDK no hace nada.                                            |
+| `ENVIRONMENT`        | string no vacío                   | `development`                      | `"qa"`                            | Etiqueta de ambiente. Se muestra en «Acerca de» y se entrega a los MFE.                                                             |
+
+`DEFAULT_LOCALE` sin valor no fuerza `es`: se usa el idioma del navegador si está soportado y, si no, `es`. Un valor
+inválido (por ejemplo `español!`) o una lista con elementos inválidos hace fallar el arranque con el detalle por variable.
 
 Lo que recibe cada MFE (`ModuleContext.env`) es un subconjunto congelado: `APP_NAME`, `DEFAULT_BRAND`, `ENVIRONMENT`
-y `BASE_URL`. `SENTRY_DSN` y `MF_ENABLED` no salen del shell.
+y `BASE_URL`. `SENTRY_DSN` y `MF_ENABLED` no salen del shell. El idioma llega en `ModuleContext.i18n.locale` (el idioma
+inicial resuelto) y, durante la sesión, por el `I18nProvider` de `@konnectere/ui`.
 
 ### Archivo que lee el navegador
 
@@ -63,21 +72,34 @@ Los valores se escapan para JSON (comillas y barras invertidas) y se quitan salt
 
 El script corre con `source` desde el entrypoint de nginx, antes de procesar las plantillas.
 
-| Variable                                                                              | Default                                            | Ejemplo                                                                            | Descripción                                                                                                      |
-| ------------------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `APP_NAME`, `DEFAULT_BRAND`, `MF_ENABLED`, `REMOTES_URL`, `SENTRY_DSN`, `ENVIRONMENT` | Ver sección 1                                      | `ENVIRONMENT=qa`                                                                   | Se vuelcan a `env.js`.                                                                                           |
-| `KNX_CONFIG_DIR`                                                                      | `/usr/share/nginx/html/config`                     | —                                                                                  | Directorio donde se escriben `env.js` y `remotes.json`.                                                          |
-| `REMOTES_JSON`                                                                        | —                                                  | `[{"id":"crm","url":"https://mfe.example.com/crm/remoteEntry.js","enabled":true}]` | Contenido de `remotes.json` si no hay archivo montado.                                                           |
-| `/etc/knx/remotes.json`                                                               | —                                                  | Montaje desde ConfigMap                                                            | Tiene prioridad sobre `REMOTES_JSON`.                                                                            |
-| (sin ninguna fuente)                                                                  | `[]`                                               | —                                                                                  | Si no hay archivo, ni `REMOTES_JSON`, ni uno ya existente en el directorio, se escribe `[]`.                     |
-| `CSP_EXTRA_ORIGINS`                                                                   | —                                                  | `https://cdn.example.com`                                                          | Orígenes extra para la CSP, separados por espacio. Sólo se aceptan los bien formados (`https?://host[:puerto]`). |
-| `CSP_REMOTE_ORIGINS` (derivada)                                                       | —                                                  | —                                                                                  | Orígenes de las `url` de `remotes.json` más `CSP_EXTRA_ORIGINS`. La calcula el script; no se define a mano.      |
-| `DNS_RESOLVER`                                                                        | `nameserver` de `/etc/resolv.conf`, o `127.0.0.11` | `10.96.0.10`                                                                       | Resolver que nginx usa para los `proxy_pass` con variable. IPv6 se entre corchetes automáticamente.              |
-| `API_UPSTREAM`                                                                        | —                                                  | `http://bffs.example.internal:3000`                                                | Upstream general de `/api/*` para correr sin ingress. Vacío = ruta deshabilitada (404).                          |
-| `AUTH_UPSTREAM`                                                                       | `API_UPSTREAM`                                     | `http://auth-bff:3001`                                                             | Upstream de `/api/auth/`.                                                                                        |
-| `ADMIN_UPSTREAM`                                                                      | `API_UPSTREAM`                                     | `http://admin-bff:3002`                                                            | Upstream de `/api/admin/`.                                                                                       |
-| `CRM_UPSTREAM`                                                                        | `API_UPSTREAM`                                     | `http://crm-bff:3003`                                                              | Upstream de `/api/crm/`.                                                                                         |
-| `CONTENT_UPSTREAM`                                                                    | `API_UPSTREAM`                                     | `http://content:3004`                                                              | Upstream de `/api/content/` (incluye SSE en `/api/content/v1/notifications/me/stream`).                          |
+| Variable                                                                                                                                                                 | Default                                            | Ejemplo                                                                            | Descripción                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `APP_NAME`, `DEFAULT_BRAND`, `BRAND`, `BRAND_URL`, `DEFAULT_LOCALE`, `SUPPORTED_LOCALES`, `I18N_OVERRIDES_URL`, `MF_ENABLED`, `REMOTES_URL`, `SENTRY_DSN`, `ENVIRONMENT` | Ver sección 1                                      | `ENVIRONMENT=qa`                                                                   | Se vuelcan a `env.js`.                                                                                           |
+| `KNX_CONFIG_DIR`                                                                                                                                                         | `/usr/share/nginx/html/config`                     | —                                                                                  | Directorio donde se escriben `env.js` y `remotes.json`.                                                          |
+| `REMOTES_JSON`                                                                                                                                                           | —                                                  | `[{"id":"crm","url":"https://mfe.example.com/crm/remoteEntry.js","enabled":true}]` | Contenido de `remotes.json` si no hay archivo montado.                                                           |
+| `/etc/knx/remotes.json`                                                                                                                                                  | —                                                  | Montaje desde ConfigMap                                                            | Tiene prioridad sobre `REMOTES_JSON`.                                                                            |
+| (sin ninguna fuente)                                                                                                                                                     | `[]`                                               | —                                                                                  | Si no hay archivo, ni `REMOTES_JSON`, ni uno ya existente en el directorio, se escribe `[]`.                     |
+| `CSP_EXTRA_ORIGINS`                                                                                                                                                      | —                                                  | `https://cdn.example.com`                                                          | Orígenes extra para la CSP, separados por espacio. Sólo se aceptan los bien formados (`https?://host[:puerto]`). |
+| `CSP_REMOTE_ORIGINS` (derivada)                                                                                                                                          | —                                                  | —                                                                                  | Orígenes de las `url` de `remotes.json` más `CSP_EXTRA_ORIGINS`. La calcula el script; no se define a mano.      |
+| `DNS_RESOLVER`                                                                                                                                                           | `nameserver` de `/etc/resolv.conf`, o `127.0.0.11` | `10.96.0.10`                                                                       | Resolver que nginx usa para los `proxy_pass` con variable. IPv6 se entre corchetes automáticamente.              |
+| `API_UPSTREAM`                                                                                                                                                           | —                                                  | `http://bffs.example.internal:3000`                                                | Upstream general de `/api/*` para correr sin ingress. Vacío = ruta deshabilitada (404).                          |
+| `AUTH_UPSTREAM`                                                                                                                                                          | `API_UPSTREAM`                                     | `http://auth-bff:3001`                                                             | Upstream de `/api/auth/`.                                                                                        |
+| `ADMIN_UPSTREAM`                                                                                                                                                         | `API_UPSTREAM`                                     | `http://admin-bff:3002`                                                            | Upstream de `/api/admin/`.                                                                                       |
+| `CRM_UPSTREAM`                                                                                                                                                           | `API_UPSTREAM`                                     | `http://crm-bff:3003`                                                              | Upstream de `/api/crm/`.                                                                                         |
+| `CONTENT_UPSTREAM`                                                                                                                                                       | `API_UPSTREAM`                                     | `http://content:3004`                                                              | Upstream de `/api/content/` (incluye SSE en `/api/content/v1/notifications/me/stream`).                          |
+
+Archivos opcionales de marca y textos (se copian a `/config/` al arrancar):
+
+| Archivo montado                         | Se publica como               | Uso                                              |
+| --------------------------------------- | ----------------------------- | ------------------------------------------------ |
+| `/etc/knx/branding/brand.json`          | `/config/brand.json`          | `BRAND_URL=/config/brand.json`                   |
+| `/etc/knx/branding/i18n-overrides.json` | `/config/i18n-overrides.json` | `I18N_OVERRIDES_URL=/config/i18n-overrides.json` |
+
+En Kubernetes el componente `runtime-config` monta el ConfigMap **opcional** `konnectere-shell-branding` en esa carpeta;
+`k8s/examples/branding/` trae `brand.json`, `i18n-overrides.json` y un `kustomization.yaml` con el `configMapGenerator`.
+Si la marca o los overrides viven en otro origen (CDN), agregarlo a `CSP_EXTRA_ORIGINS`: la CSP permite `connect-src`
+(descarga del JSON), `style-src` (`fontCssUrl`) y `font-src` (archivos de fuente) sólo para `'self'` y esos orígenes; las
+imágenes (`logoUrl`, `faviconUrl`) admiten cualquier `https:`.
 
 Los `*_UPSTREAM` por BFF tienen precedencia sobre `API_UPSTREAM`. El `docker-compose.yml` de este repo usa
 `host.docker.internal` para apuntar a los BFF del host.
@@ -129,3 +151,108 @@ El token **no** va en el archivo. Para instalar se pasa por entorno, sin escribi
 ```bash
 npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token) pnpm install
 ```
+
+## 6. Marca propia (`BRAND` / `BRAND_URL`)
+
+El shell resuelve la marca **antes de montar React** (sin parpadeo): `loadRuntimeConfig` (`src/config/runtime.ts`) toma
+`BRAND` o, si no hay, descarga `BRAND_URL` (timeout de 5 s), la valida con `brandFromConfig` de `@konnectere/ui` y la aplica
+con `applyBrand`. Cualquier error (red, timeout, JSON ilegible, validación) se registra en consola
+(`[shell] marca inválida, se usa la predeterminada`) y se usa `DEFAULT_BRAND`: nunca queda la pantalla rota.
+
+Forma del JSON (sólo `id` y `name` son obligatorios):
+
+```json
+{
+  "id": "acme",
+  "name": "Acme",
+  "title": "Acme Portal",
+  "logoUrl": "https://cdn.acme.example/logo.svg",
+  "logoDarkUrl": "https://cdn.acme.example/logo-dark.svg",
+  "faviconUrl": "https://cdn.acme.example/favicon.png",
+  "fontCssUrl": "https://fonts.acme.example/inter.css",
+  "light": { "primary": "oklch(0.55 0.2 260)", "primary-foreground": "#ffffff" },
+  "dark": { "primary": "oklch(0.7 0.15 260)" },
+  "base": { "radius": "0.5rem", "font-sans": "\"Inter\", system-ui, sans-serif" }
+}
+```
+
+Reglas de validación (las aplica `brandFromConfig`; detalle en `konnectere-ui/docs/guide/i18n-marca.md`): `id` en
+kebab-case; colores sólo `#hex`, `oklch()`, `oklab()`, `rgb()`, `hsl()`; los tokens no admiten `;`, `{`, `}`, `<`, `url(`;
+las URLs sólo `https:`, una ruta del mismo origen (`/x`) o `data:image/` (no `data:` en `fontCssUrl`).
+
+Qué cambia en la pantalla: el CSS de la marca (un `<style data-knx-brand-style>`), `data-knx-brand` en `<html>`, el título
+de la pestaña (`title`, que gana sobre `APP_NAME`), el favicon, la fuente y el logo de la barra superior (`BrandLogo`; usa
+`logoDarkUrl` en modo oscuro). Con una marca de la config, **es la única seleccionable**: el selector de marcas se oculta.
+Sin `BRAND`/`BRAND_URL` todo sigue como antes (`DEFAULT_BRAND` y selector con las marcas de `ui`).
+
+### Ejemplos
+
+Inline en el ConfigMap (texto JSON en una variable de entorno; el script lo escapa):
+
+```yaml
+data:
+  BRAND: '{"id":"acme","name":"Acme","title":"Acme Portal","logoUrl":"/config/logo.svg","light":{"primary":"oklch(0.55 0.2 260)"}}'
+```
+
+Por URL, con el JSON montado desde un ConfigMap (`k8s/examples/branding/`):
+
+```yaml
+data:
+  BRAND_URL: /config/brand.json
+```
+
+Sólo en desarrollo, en `public/config/env.js`:
+
+```js
+window.__KNX_ENV__ = {
+  APP_NAME: 'Konnectere',
+  BRAND: { id: 'acme', name: 'Acme', title: 'Acme Portal' },
+};
+```
+
+## 7. Idioma y textos propios (`DEFAULT_LOCALE`, `SUPPORTED_LOCALES`, `I18N_OVERRIDES_URL`)
+
+Un único `I18nProvider` de `@konnectere/ui` en la raíz de la app. El idioma inicial se resuelve así: elección guardada del
+usuario (`localStorage['knx_locale']`), `DEFAULT_LOCALE`, `navigator.languages` si está en `SUPPORTED_LOCALES` y `es`. El
+selector de idioma (`LocaleSwitcher`) está en la barra superior, junto a los controles de tema, y persiste la elección.
+`<html lang>` sigue al idioma activo.
+
+`I18N_OVERRIDES_URL` apunta a un JSON `{ [idioma]: { [namespace]: { [clave]: texto } } }` que **reemplaza** textos de
+cualquier namespace sin recompilar. Un override inválido (valor que no es texto, namespace que no es objeto) se ignora
+con un `console.warn`; si no se puede descargar o la raíz no es un objeto, se registra el error y se usan los textos base.
+
+Namespaces: `shell` (este repo), `ui`, `auth`, `admin`, `crm`, `content`. Las claves salen de los catálogos
+(`src/i18n/messages.ts` para `shell`; `<paquete>/src/i18n/messages.ts` para los MFE).
+
+```json
+{
+  "es": {
+    "crm": { "nav.contacts": "Clientes", "contacts.title": "Clientes" },
+    "shell": { "nav.home": "Portada", "modules.crm": "Relación con clientes" },
+    "ui": { "common.noResults": "Nada por acá" }
+  },
+  "en": { "crm": { "nav.contacts": "Customers" } }
+}
+```
+
+### Navegación y nombres de módulo
+
+Los manifests arman su navegación una vez, en `init(ctx)` y con el idioma inicial. Para que siga al idioma y a los
+overrides sin tocar los paquetes, el shell (`src/i18n/nav-labels.ts`):
+
+1. Tras `init`, **recupera la clave de catálogo** de cada label (busca ese texto en el catálogo registrado con el `id` del
+   módulo como namespace, prefiriendo las claves `nav.*`) y guarda el índice en `ShellContextValue.navLabels`.
+2. Al renderizar (sidebar, paleta de comandos, tarjetas de la home, «Acerca de»), vuelve a resolver cada label con el
+   idioma activo y los overrides: `overrides[idioma][<id del módulo>][<clave>]`, luego el catálogo.
+3. El nombre del módulo (`displayName`) se resuelve con la clave `shell.modules.<id>`: override del operador, catálogo del
+   shell (`modules.auth|admin|crm|content`, en `es` y `en`) y, si no existe, el `displayName` del manifest.
+
+Un label que no sale de un catálogo (un módulo de terceros con texto fijo) se muestra tal cual. Para renombrar un módulo
+de terceros, usar `shell.modules.<id>`.
+
+## 8. Textos del shell
+
+Los textos propios del shell (menú de usuario, páginas Inicio, «Acerca de», 403, 404, errores de módulo) están en el
+namespace `shell` (`src/i18n/messages.ts`, `es` y `en`) y se usan con `useShellT()`. Fuera de React (error fatal de
+arranque, aviso de red caída) se usa `shellText(locale, clave)`, que no aplica overrides. Un test verifica que `es` y `en`
+tengan las mismas claves y placeholders.

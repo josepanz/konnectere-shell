@@ -8,6 +8,8 @@ import { toast } from '@konnectere/ui';
 import { createSessionReader } from '@/auth';
 import type { AppEnv } from '@/config/env';
 import { fetchRemoteRegistry, loadRemoteModules, type RemoteLoader } from '@/federation/remotes';
+import { indexNavLabels } from '@/i18n/nav-labels';
+import { shellText } from '@/i18n/messages';
 import { createApiFetch } from '@/lib/api';
 import { initModules, createAppQueryClient } from '@/modules/context';
 import { validateModules } from '@/modules/compose';
@@ -27,6 +29,10 @@ export interface BootstrapOptions {
   notify?: (message: { title: string; description?: string; id: string }) => void;
   /** Ventana mínima entre dos avisos de sesión expirada. */
   expiryDebounceMs?: number;
+  /** Idioma inicial resuelto (`ctx.i18n.locale` de los módulos). Por defecto `es`. */
+  locale?: string;
+  /** Idioma de respaldo de la i18n (por defecto `es`). */
+  fallbackLocale?: string;
 }
 
 export interface BootstrapResult {
@@ -46,8 +52,10 @@ export async function bootstrap(
   const events = createEventBus();
   const session = createSessionReader(queryClient);
 
+  const locale = options.locale ?? 'es';
   let lastExpiry = 0;
   const apiFetch = createApiFetch({
+    offlineTitle: () => shellText(document.documentElement.lang || locale, 'api.offline'),
     ...(options.fetchImpl ? { baseFetch: options.fetchImpl } : {}),
     notify:
       options.notify ??
@@ -78,7 +86,13 @@ export async function bootstrap(
   }
 
   const validated = validateModules(candidates);
-  const initialised = await initModules(validated.modules, { env, events, session, apiFetch });
+  const initialised = await initModules(validated.modules, {
+    env,
+    events,
+    session,
+    apiFetch,
+    locale,
+  });
   failures.push(
     ...validated.failures,
     ...initialised.failed.map(({ module, error }) => ({
@@ -100,6 +114,7 @@ export async function bootstrap(
       failures,
       events,
       contentHttp: createFetchHttpClient({ moduleId: CONTENT_MODULE_ID, fetch: apiFetch }),
+      navLabels: indexNavLabels(initialised.ready, locale, options.fallbackLocale),
     },
   };
 }

@@ -9,6 +9,7 @@ import {
 } from '@konnectere/content-web';
 import type { EventBus, HttpClient } from '@konnectere/contracts';
 import { toast } from '@konnectere/ui';
+import { useShellT } from '@/i18n/use-shell-t';
 import { createNotificationsApi } from './api';
 import type { AppNotification } from './types';
 
@@ -32,11 +33,7 @@ export function useContentAvailable(http: HttpClient, enabled: boolean) {
 
 /** Provee el cliente de la bandeja (el `http` del shell, con CSRF y manejo de sesión) a los componentes de content-web. */
 export function ShellInboxProvider({ http, children }: { http: HttpClient; children: ReactNode }) {
-  return (
-    <ContentInboxProvider http={http} locale="es">
-      {children}
-    </ContentInboxProvider>
-  );
+  return <ContentInboxProvider http={http}>{children}</ContentInboxProvider>;
 }
 
 /**
@@ -77,10 +74,11 @@ export const NOTIFICATION_PREFERENCES_PATH = '/notifications/preferences';
 
 /** Pantalla de preferencias de notificación del usuario (ruta del menú de usuario). */
 export function NotificationPreferencesPage() {
+  const t = useShellT();
   return (
     <section className="space-y-4" aria-labelledby="notif-prefs-title">
       <h1 id="notif-prefs-title" className="text-2xl font-semibold">
-        Preferencias de notificaciones
+        {t('notifications.preferences.title')}
       </h1>
       <NotificationPreferences />
     </section>

@@ -11,6 +11,8 @@ export interface ApiFetchOptions {
   /** Llamado ante un 401 fuera del flujo de auth (sesión expirada o revocada). */
   onUnauthorized: () => void;
   /** Muestra un aviso (toast) por errores problem+json relevantes o fallos de red. */
+  /** Título del aviso de fallo de red (por defecto en español; el shell lo traduce). */
+  offlineTitle?: () => string;
   notify: (message: { title: string; description?: string; id: string }) => void;
 }
 
@@ -45,7 +47,10 @@ export function createApiFetch(options: ApiFetchOptions): typeof fetch {
       response = await baseFetch(input, init);
     } catch (error) {
       if (!silent && !(error instanceof DOMException && error.name === 'AbortError')) {
-        options.notify({ id: 'network', title: 'Sin conexión con el servidor' });
+        options.notify({
+          id: 'network',
+          title: options.offlineTitle?.() ?? 'Sin conexión con el servidor',
+        });
       }
       throw error;
     }

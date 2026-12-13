@@ -106,6 +106,9 @@ la carga de un remote real no se probó con un remote publicado (los tests usan 
 | ------------------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------- |
 | `APP_NAME`                                                                            | `Konnectere`           | Nombre en título y bienvenida                                                 |
 | `DEFAULT_BRAND`                                                                       | `default`              | Marca inicial de `@konnectere/ui` (`default`, `emerald`, `slate-...`)         |
+| `BRAND` / `BRAND_URL`                                                                 | -                      | Marca propia: JSON inline (gana) o URL de un JSON; error -> `DEFAULT_BRAND`   |
+| `DEFAULT_LOCALE`, `SUPPORTED_LOCALES`                                                 | navegador / `es,en`    | Idioma inicial y selector (CSV)                                               |
+| `I18N_OVERRIDES_URL`                                                                  | -                      | JSON `{ idioma: { namespace: { clave: texto } } }` para renombrar textos      |
 | `MF_ENABLED`                                                                          | `false`                | Activa Module Federation                                                      |
 | `REMOTES_URL`                                                                         | `/config/remotes.json` | Registro de remotes                                                           |
 | `SENTRY_DSN`                                                                          | -                      | Opcional; sin dependencia: inicializa `window.Sentry` si el operador lo carga |

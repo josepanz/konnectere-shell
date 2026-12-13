@@ -261,6 +261,11 @@ La versión inicial la publica el release automático (`semantic-release`). El M
 
 ### 3. Manifest y rutas (`src/module.tsx`)
 
+> **Textos:** el MFE define su catálogo con `defineMessages('<id>', { es, en })` (namespace = `id` del módulo), expone un
+> hook `useReportesT = () => useT(reportesMessages.ns)` y arma la navegación con un helper `reportesText(locale, clave)`
+> a partir de `ctx.i18n.locale`. Así el shell puede re-traducir los labels y aplicar los overrides del operador. Ver
+> `docs/guide/i18n.md` de `konnectere-crm-web` y `konnectere-ui/docs/guide/i18n-marca.md`.
+
 ```tsx
 import { defineModule, type KonnectereModule, type Permission } from '@konnectere/contracts';
 import { RequireAuth, RequirePermission } from '@konnectere/auth-web';
@@ -384,7 +389,7 @@ sidebar. Un usuario sin `reportes:reports.read` no debe verlos, y `/reportes/rep
 
 ### Arranque del shell y carga de configuración
 
-Fuente: `src/main.tsx`, `src/config/env.ts`, `src/bootstrap.ts`, `docker/18-knx-config.envsh`.
+Fuente: `src/main.tsx`, `src/config/env.ts`, `src/config/runtime.ts`, `src/bootstrap.ts`, `docker/18-knx-config.envsh`.
 
 ```mermaid
 flowchart TD
@@ -395,9 +400,13 @@ flowchart TD
   D -- válido --> T["initTelemetry (SENTRY_DSN opcional)"]
   T --> M{MOCKS?}
   M -- sí --> MSW["startMocks (MSW)"]
-  M -- no --> I["registerShellIcons"]
-  MSW --> I
-  I --> BS["bootstrap(env)"]
+  M -- no --> RC["loadRuntimeConfig(env)"]
+  MSW --> RC
+  RC --> BR["marca: BRAND inline, o BRAND_URL (timeout 5 s)<br/>brandFromConfig + applyBrand<br/>error -> log y DEFAULT_BRAND"]
+  RC --> OV["overrides: I18N_OVERRIDES_URL<br/>error -> log y textos base"]
+  BR --> LC["idioma inicial: guardado, DEFAULT_LOCALE,<br/>navegador, es"]
+  OV --> LC
+  LC --> BS["bootstrap(env, { locale })"]
   BS --> SV["QueryClient, EventBus, createSessionReader,<br/>apiFetch (401, problem+json, red)"]
   SV --> MF{MF_ENABLED?}
   MF -- sí --> RR["fetchRemoteRegistry(REMOTES_URL)"]
@@ -406,8 +415,9 @@ flowchart TD
   RL --> CAND
   CAND --> VM["validateModules: esquema zod,<br/>id y basePath únicos"]
   VM --> IM["initModules: init(ctx) con timeout 10 s,<br/>aislado por módulo"]
-  IM --> R["createAppRouter(modules, failures, BASE_URL)<br/>+ RouterProvider"]
-  R --> UI["MainLayout / HomePage"]
+  IM --> NL["indexNavLabels: clave de catálogo<br/>de cada label de navegación"]
+  NL --> R["createAppRouter(modules, failures, BASE_URL)<br/>I18nProvider + ThemeProvider + RouterProvider"]
+  R --> UI["MainLayout / HomePage<br/>(labels re-traducidos al idioma activo)"]
 ```
 
 ### Resolución de módulos: build-time frente a remote, con fallback
@@ -449,9 +459,44 @@ Notas sobre el fallback:
 - Un `id` de fallo que no cumple `^[a-z][a-z0-9-]*$` no genera la ruta `/<id>/*`, pero sí aparece en home y en `/about`.
 - Un error de render dentro de un módulo activo lo atrapa su `errorElement` (`ModuleError`), no este diagrama.
 
+## Marca e idioma propios, paso a paso
+
+Para publicar el shell con la identidad de una organización y sus propios nombres de menú, sin recompilar:
+
+1. **Armar el JSON de marca** (`brand.json`). Mínimo `{ "id": "acme", "name": "Acme" }`; el resto es opcional (ver
+   [configuracion.md](configuracion.md#6-marca-propia-brand--brand_url)). Probarlo antes con `pnpm dev:mocks` poniendo
+   `BRAND` en `public/config/env.js`.
+2. **Armar los overrides** (`i18n-overrides.json`). Las claves se buscan en el catálogo del paquete (por ejemplo
+   `konnectere-crm-web/src/i18n/messages.ts`): `nav.contacts` renombra el menú, `contacts.title` el título de la pantalla.
+   Para el nombre del módulo, `shell.modules.<id>`.
+3. **Publicar los archivos**. En Kubernetes: copiar `k8s/examples/branding/` al overlay del ambiente, editar los JSON y
+   sumar el `configMapGenerator` del `kustomization.yaml` de ejemplo (ConfigMap `konnectere-shell-branding`). Sin
+   Kubernetes: montar los archivos en `/etc/knx/branding/` del contenedor, o servirlos desde un CDN.
+4. **Configurar el shell** (ConfigMap `konnectere-shell` o variables del contenedor):
+
+   ```yaml
+   BRAND_URL: /config/brand.json
+   DEFAULT_LOCALE: es
+   SUPPORTED_LOCALES: es,en
+   I18N_OVERRIDES_URL: /config/i18n-overrides.json
+   # Si los JSON, el logo o la fuente viven en un CDN:
+   CSP_EXTRA_ORIGINS: https://cdn.acme.example
+   ```
+
+5. **Reiniciar el pod** (el `env.js` se genera al arrancar) y recargar con caché limpia: `brand.json` e
+   `i18n-overrides.json` se sirven con `Cache-Control: no-cache`.
+6. **Verificar**: la pestaña muestra `title`; `document.documentElement.dataset.knxBrand` es el `id`; el menú muestra los
+   nombres nuevos y, al elegir English en el selector de idioma, los de `en`.
+
+Ejemplo completo de los dos archivos: `k8s/examples/branding/`. Los tests `e2e/i18n-brand.spec.ts` cubren marca inline,
+por URL, inválida (con fallback), cambio de idioma y overrides.
+
 ## Limitaciones conocidas
 
-- El `ModuleContext.i18n.locale` es fijo en `es` (`src/modules/context.ts`).
+- `ModuleContext.i18n.locale` es el idioma **inicial** resuelto en el arranque; un cambio de idioma posterior lo reciben los
+  módulos por el `I18nProvider` de `@konnectere/ui` (no se vuelve a llamar a `init`). La navegación sí se re-traduce
+  (ver [configuracion.md](configuracion.md#navegación-y-nombres-de-módulo)); un módulo cuyo `id` no coincida con su
+  namespace de textos conserva el label original.
 - El campo `permissions` de los manifests no lo lee el shell: es documentación del módulo.
 - El guard de permisos del shell es sólo de UI (ver [pantallas.md](pantallas.md#permisos-y-guard)).
 - La carga de un remote real publicado no está cubierta por tests automáticos del repo: los tests unitarios usan un
@@ -459,12 +504,18 @@ Notas sobre el fallback:
 
 ## Problemas comunes
 
-| Síntoma                                                              | Causa probable                                                                          | Solución                                                                    |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `pnpm install` falla con 401 o 403 del registro                      | Falta el token de GitHub Packages                                                       | `npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token) pnpm install` |
-| `pnpm mfe:add` falla con `npm view ... falló`                        | Sin acceso al paquete o sin token                                                       | Revisar `gh auth status` y que el paquete exista en GitHub Packages         |
-| `faltan los marcadores`                                              | Se editó `registry.ts` o `app.css` y se borraron los marcadores                         | Restaurar los marcadores `mfe:*` (ver la tabla de la CLI)                   |
-| `[shell] módulo «x» omitido: id duplicado`                           | El mismo `id` viene de build-time y de un remote                                        | Quitar uno de los dos (`pnpm mfe:remove` o la entrada del `remotes.json`)   |
-| La home muestra «Módulo ... no disponible» con «timeout de 10000 ms» | El `init` o el remote tardan más de 10 s                                                | Revisar el arranque del MFE o el BFF que consume en `init`                  |
-| El shell no arranca y muestra «No se pudo iniciar la aplicación»     | `window.__KNX_ENV__` con un valor inválido (por ejemplo `SENTRY_DSN` sin URL)           | Corregir la variable y reiniciar el contenedor                              |
-| Un MFE nuevo no aparece en la sidebar                                | El `NavItem` no tiene `path` absoluto igual a la ruta, o el usuario no tiene el permiso | Revisar `navigation` y los permisos asignados                               |
+| Síntoma                                                              | Causa probable                                                                                                                               | Solución                                                                                                 |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `pnpm install` falla con 401 o 403 del registro                      | Falta el token de GitHub Packages                                                                                                            | `npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token) pnpm install`                              |
+| `pnpm mfe:add` falla con `npm view ... falló`                        | Sin acceso al paquete o sin token                                                                                                            | Revisar `gh auth status` y que el paquete exista en GitHub Packages                                      |
+| `faltan los marcadores`                                              | Se editó `registry.ts` o `app.css` y se borraron los marcadores                                                                              | Restaurar los marcadores `mfe:*` (ver la tabla de la CLI)                                                |
+| `[shell] módulo «x» omitido: id duplicado`                           | El mismo `id` viene de build-time y de un remote                                                                                             | Quitar uno de los dos (`pnpm mfe:remove` o la entrada del `remotes.json`)                                |
+| La home muestra «Módulo ... no disponible» con «timeout de 10000 ms» | El `init` o el remote tardan más de 10 s                                                                                                     | Revisar el arranque del MFE o el BFF que consume en `init`                                               |
+| El shell no arranca y muestra «No se pudo iniciar la aplicación»     | `window.__KNX_ENV__` con un valor inválido (por ejemplo `SENTRY_DSN` sin URL)                                                                | Corregir la variable y reiniciar el contenedor                                                           |
+| La marca no se aplica y la consola dice `[shell] marca inválida`     | El JSON no pasa `brandFromConfig` (id no kebab-case, color con `;`/`url(`, URL `http:`), `BRAND_URL` devolvió HTTP != 2xx o tardó más de 5 s | Leer el detalle de `issues` en el error, corregir el JSON y reiniciar el contenedor                      |
+| La marca por URL funciona en local pero no en el cluster             | El JSON, el logo o la fuente están en otro origen y la CSP los bloquea                                                                       | Agregar el origen a `CSP_EXTRA_ORIGINS`                                                                  |
+| Los overrides no se ven                                              | Namespace o clave incorrectos, o el JSON no tiene la forma `{ idioma: { namespace: { clave: texto } } }` (`console.warn` los lista)          | Revisar la clave en el catálogo del paquete y el idioma activo                                           |
+| Cambié un label del menú con un override y no cambia                 | El label no sale de un catálogo cuyo namespace sea el `id` del módulo                                                                        | Usar `shell.modules.<id>` para el nombre del módulo; para ítems, el namespace debe coincidir con el `id` |
+| El idioma vuelve al guardado y no a `DEFAULT_LOCALE`                 | La elección del usuario (`localStorage['knx_locale']`) gana sobre la config                                                                  | Borrar la clave o cambiar de idioma con el selector                                                      |
+| El selector de idioma sólo muestra es y en                           | `SUPPORTED_LOCALES` sin definir (usa `es,en` y los idiomas de los overrides)                                                                 | Definir `SUPPORTED_LOCALES` o incluir el idioma en los overrides                                         |
+| Un MFE nuevo no aparece en la sidebar                                | El `NavItem` no tiene `path` absoluto igual a la ruta, o el usuario no tiene el permiso                                                      | Revisar `navigation` y los permisos asignados                                                            |
