@@ -53,15 +53,19 @@ export function parseRuntimeEnv(source: unknown): RuntimeEnv {
 /**
  * Única lectura de `import.meta.env` permitida en el proyecto. En producción la fuente de verdad es
  * `window.__KNX_ENV__` (generado por el contenedor); `import.meta.env` sólo aporta datos de build y
- * defaults de desarrollo.
+ * overrides de desarrollo.
+ *
+ * Precedencia: en `vite dev`, `VITE_MF_ENABLED` / `VITE_REMOTES_URL` (si están definidas) ganan sobre
+ * `env.js`, para poder probar Module Federation sin editar el archivo versionado. En un build de
+ * producción `import.meta.env.DEV` es `false` y sólo cuenta la config runtime.
  */
 export function readEnv(runtime: unknown = window.__KNX_ENV__): AppEnv {
   const meta = import.meta.env;
   const base = String(meta.BASE_URL || '/');
-  const devDefaults: Record<string, unknown> = meta.DEV
+  const devOverrides: Record<string, unknown> = meta.DEV
     ? { MF_ENABLED: meta.VITE_MF_ENABLED, REMOTES_URL: meta.VITE_REMOTES_URL }
     : {};
-  const merged = { ...stripUndefined(devDefaults), ...(isRecord(runtime) ? runtime : {}) };
+  const merged = { ...(isRecord(runtime) ? runtime : {}), ...stripUndefined(devOverrides) };
   return {
     ...parseRuntimeEnv(merged),
     BASE_URL: base.endsWith('/') ? base : `${base}/`,
