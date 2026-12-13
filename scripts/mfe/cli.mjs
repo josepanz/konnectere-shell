@@ -7,8 +7,9 @@
 //   mfe:sync-channel <beta|next|latest>
 //
 // Canal por defecto: se infiere de la rama actual (develop -> beta, qa -> next, master -> latest). En otras ramas
-// (feature/*, etc.) el canal es `beta` salvo que se indique `--channel`. Si el dist-tag del canal no existe en el
-// paquete (un MFE que todavía no publicó `-beta`/`-next`) se cae a `latest` y se avisa.
+// (feature/*, etc.) el canal es `beta` salvo que se indique `--channel`. Se elige la versión más nueva por
+// semver entre el dist-tag del canal y los más estables (beta: beta/next/latest, next: next/latest): si el canal no existe
+// (un MFE que todavía no publicó `-beta`/`-next`) o quedó detrás de uno más estable, se usa ese y se avisa.
 // Modo build: instala `@konnectere/<id>-web@npm:@josepanz/konnectere-<id>-web@<versión exacta>` y edita
 // src/modules/registry.ts y src/app.css entre marcadores. Modo remote: agrega/actualiza la entrada en
 // k8s/overlays/<env>/remotes.json (Module Federation en runtime, sin instalar nada).
@@ -18,7 +19,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compareSemver } from './drift.mjs';
+import { compareSemver, newestForChannel } from './drift.mjs';
 import { CHANNELS, CHANNEL_BY_BRANCH, aliasPackage, installedVersion } from './lib.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -59,11 +60,15 @@ export function channelOfVersion(version) {
   return pre ?? 'latest';
 }
 
-/** Resuelve la versión del canal; cae a `latest` si el dist-tag no existe. */
+/**
+ * Resuelve la versión de un canal: la más nueva por semver entre su dist-tag y los de los canales más estables
+ * (beta = max(beta, next, latest), next = max(next, latest), latest = latest). `channel` es el dist-tag elegido y
+ * `fallback` indica que no es el pedido (no existe, o es más viejo que uno más estable).
+ */
 export function pickVersion(distTags, channel) {
-  if (distTags[channel]) return { version: distTags[channel], channel, fallback: false };
-  if (distTags.latest) return { version: distTags.latest, channel: 'latest', fallback: true };
-  throw new Error(`el paquete no tiene dist-tag '${channel}' ni 'latest'`);
+  const best = newestForChannel(distTags, channel);
+  if (!best) throw new Error(`el paquete no tiene dist-tag '${channel}' ni uno más estable`);
+  return { version: best.version, channel: best.tag, fallback: best.tag !== channel };
 }
 
 function insertBetween(source, [start, end], line) {
@@ -254,7 +259,7 @@ export function add(deps, positional, flags) {
   const picked = pickVersion(deps.distTags(n.pkg), channel);
   if (picked.fallback) {
     deps.log(
-      `${n.pkg} no tiene dist-tag '${channel}': se usa 'latest' (${picked.version}). Cuando publique ${channel}, corré mfe:sync-channel ${channel}.`,
+      `${n.pkg}: el canal '${channel}' no existe o está detrás de '${picked.channel}': se usa ${picked.version} (${picked.channel}). Cuando ${channel} la supere, corré mfe:sync-channel ${channel}.`,
     );
   }
   install(deps, [{ ...n, version: picked.version }]);
@@ -290,7 +295,7 @@ export function listRows(deps, { offline = false } = {}) {
     const installed = deps.installed(alias) ?? installedVersion(spec);
     const channel = channelOfVersion(installed);
     let latestOfChannel;
-    if (!offline && pkg) latestOfChannel = deps.distTags(pkg)[channel];
+    if (!offline && pkg) latestOfChannel = newestForChannel(deps.distTags(pkg), channel)?.version;
     const behind =
       installed && latestOfChannel ? compareSemver(installed, latestOfChannel) < 0 : undefined;
     return { alias, pkg, installed, channel, latestOfChannel, behind };
@@ -324,7 +329,9 @@ export function syncChannel(deps, positional) {
     if (!pkg) continue;
     const picked = pickVersion(deps.distTags(pkg), channel);
     if (picked.fallback) {
-      deps.log(`${pkg} no tiene '${channel}': se deja en 'latest' (${picked.version}).`);
+      deps.log(
+        `${pkg}: '${channel}' no existe o está detrás de '${picked.channel}': se usa ${picked.version}.`,
+      );
     }
     if (installedVersion(spec) === picked.version) {
       deps.log(`${alias} ya está en ${picked.version}.`);
