@@ -31,6 +31,31 @@ describe('parseRuntimeEnv', () => {
     expect(env.REMOTES_URL).toBe('/config/remotes.json');
   });
 
+  it('interpreta la config de marca e i18n', () => {
+    const env = parseRuntimeEnv({
+      BRAND: { id: 'acme', name: 'Acme' },
+      BRAND_URL: ' ',
+      DEFAULT_LOCALE: 'pt-BR',
+      SUPPORTED_LOCALES: 'es, en ,pt-BR,',
+      I18N_OVERRIDES_URL: '/config/i18n.json',
+    });
+    expect(env.BRAND).toEqual({ id: 'acme', name: 'Acme' });
+    expect(env.BRAND_URL).toBeUndefined();
+    expect(env.DEFAULT_LOCALE).toBe('pt-BR');
+    expect(env.SUPPORTED_LOCALES).toEqual(['es', 'en', 'pt-BR']);
+    expect(env.I18N_OVERRIDES_URL).toBe('/config/i18n.json');
+    expect(parseRuntimeEnv({ BRAND: '{"id":"a","name":"A"}' }).BRAND).toBe('{"id":"a","name":"A"}');
+    expect(parseRuntimeEnv({ SUPPORTED_LOCALES: ['es', 'en'] }).SUPPORTED_LOCALES).toEqual([
+      'es',
+      'en',
+    ]);
+  });
+
+  it('rechaza idiomas inválidos', () => {
+    expect(() => parseRuntimeEnv({ DEFAULT_LOCALE: 'español!' })).toThrow(/DEFAULT_LOCALE/);
+    expect(() => parseRuntimeEnv({ SUPPORTED_LOCALES: 'es,12' })).toThrow(/SUPPORTED_LOCALES/);
+  });
+
   it('rechaza valores inválidos con detalle por variable', () => {
     expect(() => parseRuntimeEnv({ MF_ENABLED: 'quizas', SENTRY_DSN: 'no-es-url' })).toThrow(
       EnvError,
