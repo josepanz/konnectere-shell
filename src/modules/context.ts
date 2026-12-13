@@ -14,6 +14,8 @@ export interface ContextServices {
   session: SessionReader;
   /** `fetch` con las políticas globales (401, problem+json -> aviso). */
   apiFetch: typeof fetch;
+  /** Idioma inicial que reciben los módulos en `ctx.i18n.locale` (por defecto `es`). */
+  locale?: string;
 }
 
 /** Contexto que recibe `init(ctx)` de cada módulo: HTTP propio (`/api/<id>/v1`), bus y sesión compartidos. */
@@ -23,7 +25,7 @@ export function createModuleContext(moduleId: string, services: ContextServices)
     env: toModuleEnv(services.env),
     events: services.events,
     session: services.session,
-    i18n: { locale: 'es' },
+    i18n: { locale: services.locale ?? 'es' },
   };
 }
 

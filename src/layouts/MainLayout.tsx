@@ -7,10 +7,12 @@ import {
   Button,
   CommandPalette,
   Icon,
+  LocaleSwitcher,
   Sidebar,
   ThemeToggle,
   Topbar,
   UserMenu,
+  useTheme,
   prepareNavItems,
   type UserMenuItem,
 } from '@konnectere/ui';
@@ -24,17 +26,26 @@ import {
   useContentAvailable,
 } from '@/features/notifications/content-inbox';
 import { unsubscribeBeforeLogout, usePush } from '@/features/notifications/push';
+import { useLocalizedModules } from '@/i18n/use-localized';
+import { useShellT } from '@/i18n/use-shell-t';
 import { buildNavigation, flattenNavigation } from '@/modules/compose';
 import { useShell } from '@/shell-context';
 import { ABOUT_ITEM, HOME_ITEM, PROFILE_PATH, isPathActive } from './nav';
 
 /** Navegación visible para la sesión y los ítems de la paleta de comandos. */
-function useNavigationModel(modules: ReturnType<typeof useShell>['modules']) {
+function useNavigationModel() {
   const { session, hasPermission } = useSession();
   const navigate = useNavigate();
+  const t = useShellT();
+  // Los labels de los módulos se re-traducen al cambiar de idioma (y aplican los overrides del operador).
+  const modules = useLocalizedModules();
   const navigation = useMemo<NavItem[]>(
-    () => [HOME_ITEM, ...buildNavigation(modules), ABOUT_ITEM],
-    [modules],
+    () => [
+      { ...HOME_ITEM, label: t('nav.home') },
+      ...buildNavigation(modules),
+      { ...ABOUT_ITEM, label: t('nav.about') },
+    ],
+    [modules, t],
   );
   const canSee = (item: NavItem) => item.permission === undefined || hasPermission(item.permission);
 
@@ -43,26 +54,27 @@ function useNavigationModel(modules: ReturnType<typeof useShell>['modules']) {
       flattenNavigation(prepareNavItems(navigation, canSee)).map((item) => ({
         id: item.id,
         label: item.label,
-        group: 'Ir a',
+        group: t('nav.goTo'),
         icon: item.icon ? <Icon name={item.icon} size={16} /> : undefined,
         onSelect: () => void navigate(item.path),
       })),
     // canSee depende de la sesión (permisos).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [navigation, session, navigate],
+    [navigation, session, navigate, t],
   );
   return { navigation, canSee, paletteItems };
 }
 
 function useUserMenuItems(push: ReturnType<typeof usePush>, inbox: boolean): UserMenuItem[] {
   const navigate = useNavigate();
+  const t = useShellT();
   return [
-    { id: 'profile', label: 'Mi perfil', onSelect: () => void navigate(PROFILE_PATH) },
+    { id: 'profile', label: t('userMenu.profile'), onSelect: () => void navigate(PROFILE_PATH) },
     ...(inbox
       ? [
           {
             id: 'notification-preferences',
-            label: 'Preferencias de notificaciones',
+            label: t('userMenu.notificationPreferences'),
             onSelect: () => void navigate(NOTIFICATION_PREFERENCES_PATH),
           },
         ]
@@ -71,7 +83,7 @@ function useUserMenuItems(push: ReturnType<typeof usePush>, inbox: boolean): Use
       ? [
           {
             id: 'push',
-            label: 'Activar notificaciones push',
+            label: t('userMenu.enablePush'),
             onSelect: () => void push.subscribe(),
           },
         ]
@@ -81,12 +93,14 @@ function useUserMenuItems(push: ReturnType<typeof usePush>, inbox: boolean): Use
 
 /** Layout de las rutas privadas: sidebar (navegación de los módulos), topbar y centro de notificaciones. */
 export function MainLayout() {
-  const { env, modules, contentHttp, events } = useShell();
+  const { env, contentHttp, events } = useShell();
+  const { brands } = useTheme();
+  const t = useShellT();
   const { session, logout } = useSession();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const { navigation, canSee, paletteItems } = useNavigationModel(modules);
+  const { navigation, canSee, paletteItems } = useNavigationModel();
 
   const content = useContentAvailable(contentHttp, true);
   const push = usePush(content.api, content.available, env.BASE_URL);
@@ -131,10 +145,11 @@ export function MainLayout() {
                 className="w-full max-w-xs justify-start text-muted-foreground"
                 onClick={() => setPaletteOpen(true)}
               >
-                Buscar… <kbd className="ml-auto text-xs">Ctrl K</kbd>
+                {t('search.button')} <kbd className="ml-auto text-xs">Ctrl K</kbd>
               </Button>
             }
-            brandSelector={<BrandSelector />}
+            brandSelector={brands.length > 1 ? <BrandSelector /> : null}
+            actions={<LocaleSwitcher />}
             themeToggle={<ThemeToggle />}
             notifications={content.available ? <InboxBell events={events} /> : null}
             userMenu={

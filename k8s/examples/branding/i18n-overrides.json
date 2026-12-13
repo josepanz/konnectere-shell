@@ -1,0 +1,9 @@
+{
+  "es": {
+    "crm": { "nav.contacts": "Clientes" },
+    "shell": { "nav.home": "Portada", "modules.crm": "Relación con clientes" }
+  },
+  "en": {
+    "crm": { "nav.contacts": "Customers" }
+  }
+}

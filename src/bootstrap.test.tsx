@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
+import { defineMessages } from '@konnectere/ui';
 import { defineModule, type KonnectereModule } from '@konnectere/contracts';
 import { bootstrap } from './bootstrap';
 import { testEnv } from '@/test/render';
@@ -31,6 +32,28 @@ describe('bootstrap', () => {
     expect(ctx.env).toMatchObject({ APP_NAME: 'Konnectere Test' });
     expect(ctx.session.current()).toBeNull();
     expect(result.shell.contentHttp.baseUrl).toBe('/api/content/v1');
+  });
+
+  it('pasa el idioma resuelto a los módulos y arma el índice de labels de navegación', async () => {
+    quiet();
+    defineMessages('catalogado', {
+      es: { 'nav.inicio': 'Inicio X' },
+      en: { 'nav.inicio': 'Start X' },
+    });
+    const init = vi.fn();
+    const module = make('catalogado', {
+      init,
+      navigation: [{ id: 'inicio', label: 'Start X', path: '/catalogado' }],
+    });
+    const result = await bootstrap(testEnv, { registry: [module], locale: 'en' });
+    expect(init.mock.calls[0]?.[0].i18n).toEqual({ locale: 'en' });
+    expect(result.shell.navLabels.get('catalogado\u0000inicio')).toEqual({
+      ns: 'catalogado',
+      key: 'nav.inicio',
+    });
+    const fallback = await bootstrap(testEnv, { registry: [make('catalogado', { init })] });
+    expect(init.mock.calls[1]?.[0].i18n).toEqual({ locale: 'es' });
+    expect(fallback.shell.navLabels.size).toBe(0);
   });
 
   it('aísla manifests inválidos y fallos de init: el shell arranca igual', async () => {

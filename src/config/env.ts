@@ -8,9 +8,37 @@ const booleanish = z
 const emptyToUndefined = (value: unknown): unknown =>
   typeof value === 'string' && value.trim() === '' ? undefined : value;
 
+/** Código de idioma BCP-47 simple: `es`, `en`, `pt-BR`. */
+const localeSchema = z.string().regex(/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/, 'idioma inválido');
+
+/** Lista CSV (`es,en,pt-BR`) o arreglo; ignora espacios y vacíos. */
+const localeList = z.preprocess(
+  (value) =>
+    typeof value === 'string'
+      ? value
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean)
+      : emptyToUndefined(value),
+  z.array(localeSchema).min(1).optional(),
+);
+
 export const envSchema = z.object({
   APP_NAME: z.preprocess(emptyToUndefined, z.string().min(1).default('Konnectere')),
   DEFAULT_BRAND: z.preprocess(emptyToUndefined, z.string().min(1).default('default')),
+  /** Marca propia: JSON inline (objeto, o texto JSON si viene de una variable de entorno). Gana sobre `BRAND_URL`. */
+  BRAND: z.preprocess(
+    emptyToUndefined,
+    z.union([z.string(), z.record(z.string(), z.unknown())]).optional(),
+  ),
+  /** URL de un JSON de marca (se descarga al arrancar, con timeout). */
+  BRAND_URL: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  /** Idioma inicial; sin valor se usa `navigator.language` si está soportado y, si no, `es`. */
+  DEFAULT_LOCALE: z.preprocess(emptyToUndefined, localeSchema.optional()),
+  /** Idiomas seleccionables (CSV). Por defecto: `es`, `en` y los de los overrides. */
+  SUPPORTED_LOCALES: localeList,
+  /** URL de un JSON `{ [idioma]: { [namespace]: { clave: texto } } }` para renombrar textos sin recompilar. */
+  I18N_OVERRIDES_URL: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   MF_ENABLED: z.preprocess(emptyToUndefined, booleanish.default(false)),
   REMOTES_URL: z.preprocess(emptyToUndefined, z.string().min(1).default('/config/remotes.json')),
   SENTRY_DSN: z.preprocess(emptyToUndefined, z.url().optional()),
