@@ -110,6 +110,38 @@ describe('canales', () => {
     expect(pickVersion({ latest: '1.0.0', beta: '1.1.0-beta.1' }, 'beta').fallback).toBe(false);
     expect(() => pickVersion({}, 'beta')).toThrow(/dist-tag/);
   });
+  it('elige la más nueva por semver entre el canal y los más estables', () => {
+    const tags = { beta: '1.0.4-beta.3', next: '1.0.4-next.1', latest: '1.0.4' };
+    expect(pickVersion(tags, 'next')).toEqual({
+      version: '1.0.4',
+      channel: 'latest',
+      fallback: true,
+    });
+    expect(pickVersion(tags, 'beta')).toEqual({
+      version: '1.0.4',
+      channel: 'latest',
+      fallback: true,
+    });
+    expect(pickVersion(tags, 'latest')).toEqual({
+      version: '1.0.4',
+      channel: 'latest',
+      fallback: false,
+    });
+    const ahead = { beta: '1.1.0-beta.1', next: '1.0.5-next.2', latest: '1.0.4' };
+    expect(pickVersion(ahead, 'beta')).toEqual({
+      version: '1.1.0-beta.1',
+      channel: 'beta',
+      fallback: false,
+    });
+    expect(pickVersion(ahead, 'next')).toEqual({
+      version: '1.0.5-next.2',
+      channel: 'next',
+      fallback: false,
+    });
+    expect(
+      pickVersion({ beta: '1.0.5-beta.1', next: '1.0.5-next.1', latest: '1.0.4' }, 'beta').channel,
+    ).toBe('next');
+  });
 });
 
 describe('edición entre marcadores', () => {
@@ -180,7 +212,9 @@ describe('mfe:add', () => {
     const deps = fakeDeps({ tags, branch: 'develop' });
     add(deps, ['crm'], { channel: 'next' });
     expect(deps.pnpm.mock.calls[0][0][2]).toMatch(/@1\.0\.0$/);
-    expect(deps.log.mock.calls.flat().join('\n')).toMatch(/no tiene dist-tag 'next'/);
+    expect(deps.log.mock.calls.flat().join('\n')).toMatch(
+      /'next' no existe o está detrás de 'latest'/,
+    );
   });
   it('es idempotente (segunda corrida no duplica nada)', () => {
     const deps = fakeDeps({ tags, branch: 'master' });
@@ -273,7 +307,19 @@ describe('mfe:list y mfe:sync-channel', () => {
     // admin no tiene beta y ya está en latest 1.0.0: no se reinstala.
     expect(deps.log.mock.calls.flat().join('\n')).toMatch(/admin-web.*latest|ya está en 1\.0\.0/s);
   });
-  it('sync-channel fija exactamente la versión del dist-tag aunque sea semver menor (next -> beta)', () => {
+  it('sync-channel sin cambios no instala', () => {
+    const deps = setup();
+    deps.pnpm.mockClear();
+    syncChannel(deps, ['latest']);
+    expect(deps.pnpm).not.toHaveBeenCalled();
+  });
+  it('sync-channel rechaza un canal desconocido', () => {
+    expect(() => syncChannel(setup(), ['rc'])).toThrow(/uso/);
+  });
+});
+
+describe('mfe:sync-channel por semver', () => {
+  it('sync-channel beta toma next si es más nuevo que beta y latest', () => {
     const deps = fakeDeps({
       tags: {
         '@josepanz/konnectere-crm-web': {
@@ -296,19 +342,30 @@ describe('mfe:list y mfe:sync-channel', () => {
         : deps.fs[p];
     deps.pnpm.mockClear();
     syncChannel(deps, ['beta']);
+    expect(deps.pnpm).not.toHaveBeenCalled();
+  });
+  it('sync-channel next no baja a un next más viejo que latest', () => {
+    const deps = fakeDeps({
+      tags: {
+        '@josepanz/konnectere-crm-web': { latest: '1.0.4', next: '1.0.4-next.1' },
+      },
+      branch: 'qa',
+    });
+    add(deps, ['crm'], { channel: 'next' });
+    deps.read = (p) =>
+      p === 'package.json'
+        ? JSON.stringify({
+            dependencies: {
+              '@konnectere/crm-web': 'npm:@josepanz/konnectere-crm-web@1.0.3',
+            },
+          })
+        : deps.fs[p];
+    deps.pnpm.mockClear();
+    syncChannel(deps, ['next']);
     expect(deps.pnpm.mock.calls[0][0]).toEqual([
       'add',
       '--save-exact',
-      '@konnectere/crm-web@npm:@josepanz/konnectere-crm-web@1.0.1-beta.1',
+      '@konnectere/crm-web@npm:@josepanz/konnectere-crm-web@1.0.4',
     ]);
-  });
-  it('sync-channel sin cambios no instala', () => {
-    const deps = setup();
-    deps.pnpm.mockClear();
-    syncChannel(deps, ['latest']);
-    expect(deps.pnpm).not.toHaveBeenCalled();
-  });
-  it('sync-channel rechaza un canal desconocido', () => {
-    expect(() => syncChannel(setup(), ['rc'])).toThrow(/uso/);
   });
 });
