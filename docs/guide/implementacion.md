@@ -34,7 +34,7 @@ pnpm dev:mocks
 ```
 
 Equivale a `VITE_MOCKS=true vite`. MSW (`src/mocks/handlers.ts`) responde la sesión, los proveedores, el login local,
-el logout, la recuperación de contraseña y el centro de notificaciones con SSE. El usuario es `demo` con contraseña
+el logout, la recuperación de contraseña y la campana de notificaciones con SSE (componentes de `@konnectere/content-web`), los anuncios al login y las preferencias. El usuario es `demo` con contraseña
 `demo` y tiene el permiso `platform:admin`, así que ve todos los módulos.
 
 ### Contra los BFF reales
