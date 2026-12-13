@@ -1,3 +1,9 @@
+## [1.2.15-next.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.14...v1.2.15-next.1) (2026-12-13)
+
+### Bug Fixes
+
+* **shell:** precedencia VITE_* en dev, mfe:remove estricto y limpieza de icons ([3eafa9c](https://github.com/josepanz/konnectere-shell/commit/3eafa9ce81a882aa076618a0c030a7f3cb4b0683))
+
 ## [1.2.14](https://github.com/josepanz/konnectere-shell/compare/v1.2.13...v1.2.14) (2026-12-13)
 
 ### Bug Fixes
