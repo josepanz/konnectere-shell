@@ -1,3 +1,9 @@
+## [1.3.0-next.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.15...v1.3.0-next.1) (2026-12-13)
+
+### Features
+
+* **mfe:** promoción que conserva archivos de rama, guarda de canal y sync-channel por semver ([ea2cf19](https://github.com/josepanz/konnectere-shell/commit/ea2cf1936bc95526e2afecc9214f71f16e23736e))
+
 ## [1.2.15-next.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.14...v1.2.15-next.1) (2026-12-13)
 
 ### Bug Fixes
