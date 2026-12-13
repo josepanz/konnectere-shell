@@ -1,3 +1,9 @@
+## [1.2.14-next.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.13...v1.2.14-next.1) (2026-12-13)
+
+### Bug Fixes
+
+* **ci:** el deploy espera el Deployment en vez de rollout status -k ([2633cd3](https://github.com/josepanz/konnectere-shell/commit/2633cd3d5b1c9a538107be03fd7818d3aaada03f))
+
 ## [1.2.14-beta.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.13...v1.2.14-beta.1) (2026-12-12)
 
 ### Bug Fixes
