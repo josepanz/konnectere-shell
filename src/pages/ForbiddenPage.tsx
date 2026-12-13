@@ -1,14 +1,16 @@
 import { Link } from 'react-router';
 import { Button, EmptyState } from '@konnectere/ui';
+import { useShellT } from '@/i18n/use-shell-t';
 
 export function ForbiddenPage() {
+  const t = useShellT();
   return (
     <EmptyState
-      title="Acceso denegado"
-      description="No tenés permisos para ver esta sección. Si creés que es un error, consultá con un administrador."
+      title={t('forbidden.title')}
+      description={t('forbidden.description')}
       action={
         <Button asChild>
-          <Link to="/">Volver al inicio</Link>
+          <Link to="/">{t('common.backHome')}</Link>
         </Button>
       }
     />
