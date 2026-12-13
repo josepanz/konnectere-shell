@@ -183,12 +183,15 @@ archivos del origen y mete betas en qa y master. Por eso la promoción no se hac
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Workflow `MFE promote` (`mfe-promote.yml`, `workflow_dispatch`)             | Opciones `develop-to-qa`, `qa-to-master`, `master-to-qa`, `qa-to-develop`. Corta `prom/<origen>-to-<destino>` desde el destino, mergea el origen y restaura los tres archivos del destino. Abre el PR. |
 | `node scripts/mfe/promote.mjs --from develop --to qa [--dry-run] [--no-pr]` | Lo mismo en local (necesita `gh` autenticado).                                                                                                                                                         |
-| Check `MFE channel guard` (`mfe-channel-guard.yml`)                         | En PRs hacia `qa` y `master` falla si el PR cambia un `@konnectere/*-web` a otro canal: `qa` no acepta `-beta`, `master` sólo estables.                                                                |
+| Guarda de canal (paso del job `verify` de `ci.yml`)                         | En PRs hacia `qa` y `master` falla si el PR cambia un `@konnectere/*-web` a otro canal: `qa` no acepta `-beta`, `master` sólo estables. Al estar en `verify`, la cubre el check requerido.             |
 
 Pasos: correr el workflow, esperar el CI del PR `prom/*`, mergear con merge commit y, tras el release de `master`, hacer
 el back-merge (`master-to-qa`, luego `qa-to-develop`). Si el origen no aporta nada más que esos tres archivos, el script
 no abre PR. Un conflicto en otro archivo aborta: resolverlo a mano en la rama `prom/*`. Los workflows y scripts son
-plantillas de `konnectere-platform` (`sync-templates --kind web --shell`): no se editan acá.
+plantillas de `konnectere-platform` (`sync-templates --kind web --shell`): no se editan acá (excepto el paso de guarda de `ci.yml`, que es `konnectere:keep`).
+
+En GitLab, `.gitlab/ci/mfe-promote.yml` trae el job `mfe-channel-guard` (MRs hacia `qa`/`master`) y el job manual `mfe-promote`
+("Run pipeline" con `PROMOTION`; abre el MR por push options y requiere `MFE_BUMP_TOKEN`).
 
 ## Crear un MFE nuevo desde cero
 
