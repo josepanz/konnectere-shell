@@ -90,17 +90,16 @@ Los `*_UPSTREAM` por BFF tienen precedencia sobre `API_UPSTREAM`. El `docker-com
 | `__APP_VERSION__`    | `vite.config.ts` (`define`)                                     | `version` de `package.json` | `1.2.14-beta.1`                         | Versión que muestra «Acerca de».                                                                                                    |
 | `__BUILD_TIME__`     | `vite.config.ts` (`define`)                                     | Fecha de build (ISO)        | `2026-12-12T10:00:00.000Z`              | Fecha de compilación que muestra «Acerca de».                                                                                       |
 | `VITE_MOCKS`         | `.env` o entorno de `vite`                                      | `false`                     | `VITE_MOCKS=true`                       | Activa MSW (`src/mocks`) y arranca sin backends. Es un string: sólo `"true"` activa los mocks.                                      |
-| `VITE_MF_ENABLED`    | `.env` (sólo `vite dev`)                                        | —                           | `VITE_MF_ENABLED=true`                  | Valor de desarrollo de `MF_ENABLED`. **Ver limitación abajo.**                                                                      |
-| `VITE_REMOTES_URL`   | `.env` (sólo `vite dev`)                                        | —                           | `VITE_REMOTES_URL=/config/remotes.json` | Valor de desarrollo de `REMOTES_URL`. **Ver limitación abajo.**                                                                     |
+| `VITE_MF_ENABLED`    | `.env` (sólo `vite dev`)                                        | —                           | `VITE_MF_ENABLED=true`                  | Override de desarrollo de `MF_ENABLED` (gana sobre `env.js` sólo en `vite dev`).                                                    |
+| `VITE_REMOTES_URL`   | `.env` (sólo `vite dev`)                                        | —                           | `VITE_REMOTES_URL=/config/remotes.json` | Override de desarrollo de `REMOTES_URL` (gana sobre `env.js` sólo en `vite dev`).                                                   |
 | `NODE_VERSION`       | Dockerfile (ARG)                                                | `24`                        | `24`                                    | Imagen base de build.                                                                                                               |
 | `PNPM_VERSION`       | Dockerfile (ARG)                                                | `12.29.0`                   | `12.29.0`                               | Versión de pnpm en la imagen.                                                                                                       |
 | `NGINX_VERSION`      | Dockerfile (ARG)                                                | `1.29-alpine`               | `1.29-alpine`                           | Tag de la imagen de nginx sin privilegios.                                                                                          |
 | `npm_token` (secret) | Dockerfile, `--secret id=npm_token,env=NPM_TOKEN`               | —                           | `NPM_TOKEN=$(gh auth token)`            | Token de lectura de GitHub Packages. Es un build secret, nunca un ARG.                                                              |
 
-Limitación: en `vite dev`, `readEnv` mezcla primero los valores `VITE_*` y después `window.__KNX_ENV__`. Como
-`public/config/env.js` ya define `MF_ENABLED` y `REMOTES_URL`, esos valores **ganan sobre `VITE_MF_ENABLED` y
-`VITE_REMOTES_URL`**. Para probar Module Federation en dev hay que editar `public/config/env.js` (no se versiona el
-cambio). `VITE_REMOTES_URL` tampoco figura en `.env.example`.
+Precedencia: en `vite dev`, `readEnv` aplica `VITE_MF_ENABLED` y `VITE_REMOTES_URL` (si están definidas) **por encima**
+de `window.__KNX_ENV__`, para probar Module Federation sin editar `public/config/env.js`. En un build de producción
+`import.meta.env.DEV` es `false`: las `VITE_*` se ignoran y la config runtime (`env.js`) es la única fuente.
 
 ## 4. Variables de desarrollo y pruebas
 
@@ -114,7 +113,7 @@ cambio). `VITE_REMOTES_URL` tampoco figura en `.env.example`.
 | `CI`                | —                       | `CI=true`                 | Playwright: reintenta una vez y no reutiliza servidores ya levantados.                                                    |
 | `NODE_AUTH_TOKEN`   | —                       | (token, nunca en el repo) | Token que la CLI `pnpm mfe:*` usa si no hay `npm_config_//npm.pkg.github.com/:_authToken`.                                |
 
-El `.env.example` del repo trae `VITE_MOCKS`, `VITE_MF_ENABLED`, los cuatro `DEV_PROXY_*` y `BASE_PATH`. Copiarlo a
+El `.env.example` del repo trae `VITE_MOCKS`, `VITE_MF_ENABLED`, `VITE_REMOTES_URL`, los cuatro `DEV_PROXY_*` y `BASE_PATH`. Copiarlo a
 `.env` es opcional; `.env` está en `.gitignore`.
 
 ## 5. Autenticación del registro de paquetes
