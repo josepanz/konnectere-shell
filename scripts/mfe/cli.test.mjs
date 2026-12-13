@@ -130,6 +130,10 @@ describe('edición entre marcadores', () => {
   it('falla sin marcadores', () => {
     expect(() => addToRegistry('export const x = 1;', crm)).toThrow(/marcadores/);
   });
+  it('remove también falla sin marcadores', () => {
+    expect(() => removeFromRegistry('export const x = 1;', crm)).toThrow(/marcadores/);
+    expect(() => removeSource('/* sin marcadores */', crm.alias)).toThrow(/marcadores/);
+  });
   it('agrega y quita el @source del CSS', () => {
     const once = addSource(CSS, crm.alias);
     expect(once).toContain("@source '../node_modules/@konnectere/crm-web/dist';");

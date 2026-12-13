@@ -15,11 +15,18 @@ import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 
 export const MARKER = '<!-- konnectere-bundle-size -->';
 
-/** Traduce el `*` en la posición i: devuelve el fragmento de regex y cuántos caracteres consume. */
-function starToRegex(glob, i) {
-  if (glob[i + 1] !== '*') return ['[^/]*', 1];
-  if (glob[i + 2] === '/') return ['(?:.*/)?', 3];
-  return ['.*', 2];
+/** Traduce un `*` (o `**`) que empieza en `i`: devuelve el patrón y el índice del último carácter consumido. */
+function starToRegExp(glob, i) {
+  if (glob[i + 1] !== '*') return { out: '[^/]*', next: i };
+  if (glob[i + 2] === '/') return { out: '(?:.*/)?', next: i + 2 };
+  return { out: '.*', next: i + 1 };
+}
+
+/** Traduce un carácter que no abre ni cierra llaves ni es `*`. */
+function charToRegExp(c, insideBraces) {
+  if (c === '?') return '[^/]';
+  if (c === ',' && insideBraces) return '|';
+  return c.replace(/[.+^$()|[\]\\]/g, '\\$&');
 }
 
 /** Convierte un glob (`**`, `*`, `?`, `{a,b}`) a RegExp sobre rutas con `/`. */
@@ -29,20 +36,18 @@ export function globToRegExp(glob) {
   let i = 0;
   while (i < glob.length) {
     const c = glob[i];
-    let consumed = 1;
+    i += 1;
     if (c === '*') {
-      const [piece, length] = starToRegex(glob, i);
-      out += piece;
-      consumed = length;
+      const star = starToRegExp(glob, i - 1);
+      out += star.out;
+      i = star.next + 1;
     } else if (c === '{') {
       braces += 1;
       out += '(?:';
     } else if (c === '}' && braces > 0) {
       braces -= 1;
       out += ')';
-    } else if (c === ',' && braces > 0) out += '|';
-    else out += c === '?' ? '[^/]' : c.replace(/[.+^$()|[\]\\]/g, '\\$&');
-    i += consumed;
+    } else out += charToRegExp(c, braces > 0);
   }
   return new RegExp(`^${out}$`);
 }
@@ -121,6 +126,11 @@ const fmtDelta = (current, base) => {
   return `${delta > 0 ? '+' : ''}${fmt(delta)}`;
 };
 
+function statusLabel(entry) {
+  if (entry.empty) return 'sin archivos';
+  return entry.ok ? 'OK' : 'EXCEDE';
+}
+
 /** Tabla markdown del resultado; con `base` agrega la diferencia contra la rama base. */
 export function renderMarkdown(result, base) {
   const baseByName = new Map((base?.entries ?? []).map((entry) => [entry.name, entry]));
@@ -134,7 +144,7 @@ export function renderMarkdown(result, base) {
   for (const entry of result.entries) {
     const before = baseByName.get(entry.name);
     const budget = `${entry.limits.gzipKb ?? '-'} / ${entry.limits.brotliKb ?? '-'}`;
-    const status = entry.empty ? 'sin archivos' : entry.ok ? 'OK' : 'EXCEDE';
+    const status = statusLabel(entry);
     lines.push(
       `| ${entry.name} | ${fmt(entry.gzipKb)} | ${fmtDelta(entry.gzipKb, before?.gzipKb)} | ${fmt(entry.brotliKb)} | ${fmtDelta(entry.brotliKb, before?.brotliKb)} | ${budget} | ${status} |`,
     );

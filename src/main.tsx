@@ -7,7 +7,6 @@ import './app.css';
 import { SessionProvider, authPaths, useSession } from '@/auth';
 import { bootstrap } from '@/bootstrap';
 import { readEnv } from '@/config/env';
-import { registerShellIcons } from '@/icons';
 import { initTelemetry } from '@/lib/telemetry';
 import { createAppRouter } from '@/router/create-router';
 import { ShellProvider, useShell } from '@/shell-context';
@@ -31,7 +30,6 @@ async function start(): Promise<void> {
     const env = readEnv();
     initTelemetry(env);
     if (env.MOCKS) await (await import('@/mocks/browser')).startMocks(env.BASE_URL);
-    registerShellIcons();
     const { queryClient, shell } = await bootstrap(env);
     const router = createAppRouter(shell.modules, shell.failures, env.BASE_URL);
     const brand = brands.find((item) => item.id === env.DEFAULT_BRAND) ?? defaultBrand;

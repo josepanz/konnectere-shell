@@ -90,7 +90,9 @@ function trailingBlanks(text) {
 function removeBetween(source, [start, end], match) {
   const a = source.indexOf(start);
   const b = source.indexOf(end);
-  if (a === -1 || b === -1 || b < a) return source;
+  if (a === -1 || b === -1 || b < a) {
+    throw new Error(`faltan los marcadores '${start}' / '${end}'`);
+  }
   const lines = source.slice(a + start.length, b).split('\n');
   const kept = lines.filter((l) => !match(l));
   return `${source.slice(0, a + start.length)}${kept.join('\n')}${source.slice(b)}`;
