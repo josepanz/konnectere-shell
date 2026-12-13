@@ -1,12 +1,26 @@
-## [1.2.11-next.3](https://github.com/josepanz/konnectere-shell/compare/v1.2.11-next.2...v1.2.11-next.3) (2026-12-12)
+## [1.2.14-beta.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.13...v1.2.14-beta.1) (2026-12-12)
+
+### Bug Fixes
+
+* **ci:** el deploy espera el Deployment en vez de rollout status -k ([2633cd3](https://github.com/josepanz/konnectere-shell/commit/2633cd3d5b1c9a538107be03fd7818d3aaada03f))
+
+## [1.2.11-beta.5](https://github.com/josepanz/konnectere-shell/compare/v1.2.11-beta.4...v1.2.11-beta.5) (2026-12-12)
+
+### Bug Fixes
+
+* **ci:** el deploy espera el Deployment en vez de rollout status -k ([2633cd3](https://github.com/josepanz/konnectere-shell/commit/2633cd3d5b1c9a538107be03fd7818d3aaada03f))
+
+## [1.2.11-beta.4](https://github.com/josepanz/konnectere-shell/compare/v1.2.11-beta.3...v1.2.11-beta.4) (2026-12-12)
 
 ### Bug Fixes
 
 * **federation:** carga los remotes como ESM y comparte auth-web, con e2e de Module Federation ([7e3698a](https://github.com/josepanz/konnectere-shell/commit/7e3698a2e13b039d9812986b4b355e4ae8c9ae0b))
 
-## [1.2.11-next.2](https://github.com/josepanz/konnectere-shell/compare/v1.2.11-next.1...v1.2.11-next.2) (2026-12-12)
+## [1.2.11-beta.3](https://github.com/josepanz/konnectere-shell/compare/v1.2.11-beta.2...v1.2.11-beta.3) (2026-12-12)
 
-## [1.2.11-next.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.10...v1.2.11-next.1) (2026-12-12)
+## [1.2.11-beta.2](https://github.com/josepanz/konnectere-shell/compare/v1.2.11-beta.1...v1.2.11-beta.2) (2026-12-12)
+
+## [1.2.11-beta.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.10...v1.2.11-beta.1) (2026-12-12)
 
 ## [1.2.10](https://github.com/josepanz/konnectere-shell/compare/v1.2.9...v1.2.10) (2026-12-12)
 
