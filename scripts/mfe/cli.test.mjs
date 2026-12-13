@@ -307,6 +307,18 @@ describe('mfe:list y mfe:sync-channel', () => {
     // admin no tiene beta y ya está en latest 1.0.0: no se reinstala.
     expect(deps.log.mock.calls.flat().join('\n')).toMatch(/admin-web.*latest|ya está en 1\.0\.0/s);
   });
+  it('sync-channel sin cambios no instala', () => {
+    const deps = setup();
+    deps.pnpm.mockClear();
+    syncChannel(deps, ['latest']);
+    expect(deps.pnpm).not.toHaveBeenCalled();
+  });
+  it('sync-channel rechaza un canal desconocido', () => {
+    expect(() => syncChannel(setup(), ['rc'])).toThrow(/uso/);
+  });
+});
+
+describe('mfe:sync-channel por semver', () => {
   it('sync-channel beta toma next si es más nuevo que beta y latest', () => {
     const deps = fakeDeps({
       tags: {
@@ -355,14 +367,5 @@ describe('mfe:list y mfe:sync-channel', () => {
       '--save-exact',
       '@konnectere/crm-web@npm:@josepanz/konnectere-crm-web@1.0.4',
     ]);
-  });
-  it('sync-channel sin cambios no instala', () => {
-    const deps = setup();
-    deps.pnpm.mockClear();
-    syncChannel(deps, ['latest']);
-    expect(deps.pnpm).not.toHaveBeenCalled();
-  });
-  it('sync-channel rechaza un canal desconocido', () => {
-    expect(() => syncChannel(setup(), ['rc'])).toThrow(/uso/);
   });
 });
