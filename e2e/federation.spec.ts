@@ -56,7 +56,7 @@ test.describe('Module Federation en runtime', () => {
     await expect(page.getByText('El módulo «fed-demo» no está disponible')).toBeVisible();
     // El resto del shell sigue operativo.
     await page.goto('/about');
-    await expect(page.getByTestId('about-Versión')).not.toBeEmpty();
+    await expect(page.getByTestId('about-version')).not.toBeEmpty();
   });
 
   test('un registro de remotes inválido no impide el arranque', async ({ page }) => {
