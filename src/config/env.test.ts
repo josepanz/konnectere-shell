@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EnvError, parseRuntimeEnv, readEnv, toModuleEnv } from './env';
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   delete window.__KNX_ENV__;
 });
 
@@ -54,6 +55,24 @@ describe('readEnv', () => {
     expect(env.ENVIRONMENT).toBe('qa');
     expect(env.BASE_URL.endsWith('/')).toBe(true);
     expect(env.MOCKS).toBe(false);
+  });
+
+  it('en dev, VITE_MF_ENABLED y VITE_REMOTES_URL ganan sobre la config runtime', () => {
+    vi.stubEnv('VITE_MF_ENABLED', 'true');
+    vi.stubEnv('VITE_REMOTES_URL', '/dev/remotes.json');
+    const env = readEnv({ MF_ENABLED: 'false', REMOTES_URL: '/config/remotes.json' });
+    expect(env.MF_ENABLED).toBe(true);
+    expect(env.REMOTES_URL).toBe('/dev/remotes.json');
+  });
+
+  it('en dev, sin VITE_* gana la config runtime', () => {
+    expect(readEnv({ MF_ENABLED: 'true' }).MF_ENABLED).toBe(true);
+  });
+
+  it('en producción ignora VITE_* y manda la config runtime', () => {
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('VITE_MF_ENABLED', 'false');
+    expect(readEnv({ MF_ENABLED: 'true' }).MF_ENABLED).toBe(true);
   });
 
   it('falla si la config runtime es inválida', () => {
