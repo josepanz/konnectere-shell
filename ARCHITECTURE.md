@@ -44,9 +44,12 @@ Un `NavItem` con `permission` protege su ruta y todas las que cuelgan de su path
 - **Costura `@/auth`**: el shell importa `@konnectere/auth-web` sólo desde un archivo; los tests la sustituyen.
 - **HTTP**: `createFetchHttpClient` del contrato con un `fetch` envuelto (`lib/api.ts`) que centraliza 401 y avisos.
   Una cabecera interna (`X-Knx-Silent`, se elimina antes de enviar) permite llamadas sin toast (notificaciones).
-- **Notificaciones**: TanStack Query para contador y lista; `connectNotificationStream` encapsula SSE con backoff
-  exponencial con jitter (EventSource sólo reintenta solo ante cortes de red, no ante un error HTTP). El contador y
-  los eventos del bus (`notifications:unread-count`, `notifications:received`) salen del mismo estado.
+- **Notificaciones**: el shell **reutiliza** los componentes de `@konnectere/content-web` (`ContentInboxProvider`,
+  `NotificationBell`, `LoginAnnouncements`, `NotificationPreferences`) en lugar de un panel propio, para no duplicar
+  lista, SSE, anuncios ni preferencias. `features/notifications/content-inbox.tsx` sólo adapta: comprueba que el BFF
+  responde (`useContentAvailable`), navega con el router y reemite al bus (`notifications:unread-count`,
+  `notifications:received`) y al toast mediante `onUnreadChange`/`onReceived` (content-web >= 1.3.0). Web Push
+  (`push.ts`) y la baja de suscripciones al cerrar sesión siguen siendo del shell.
 - **Config runtime**: una sola imagen; `env.js` se genera al arrancar (`docker/18-knx-config.envsh`) y los orígenes
   de `remotes.json` se vuelcan a la CSP. `style-src 'unsafe-inline'` es necesario porque `@konnectere/ui` inyecta
   estilos de marca y sonner usa estilos en línea.

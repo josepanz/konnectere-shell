@@ -67,3 +67,24 @@ export function usePush(api: NotificationsApi, enabled: boolean, baseUrl: string
     subscribe: subscribe.mutateAsync,
   };
 }
+
+/** Tope de espera de la baja de push al cerrar sesión: un BFF lento no debe retener el logout. */
+export const LOGOUT_UNSUBSCRIBE_TIMEOUT_MS = 3000;
+
+/** Quita las suscripciones push de la sesión (scope `session`) antes de destruirla. Best-effort: nunca lanza. */
+export async function unsubscribeBeforeLogout(
+  api: NotificationsApi,
+  timeoutMs = LOGOUT_UNSUBSCRIBE_TIMEOUT_MS,
+): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, timeoutMs);
+  });
+  try {
+    await Promise.race([api.unsubscribePush('session').then(() => undefined), timeout]);
+  } catch {
+    // La baja es opcional: el cierre de sesión sigue igual.
+  } finally {
+    clearTimeout(timer);
+  }
+}

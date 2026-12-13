@@ -7,7 +7,6 @@ import {
   Button,
   CommandPalette,
   Icon,
-  NotificationsBell,
   Sidebar,
   ThemeToggle,
   Topbar,
@@ -17,9 +16,14 @@ import {
 } from '@konnectere/ui';
 import type { NavItem } from '@konnectere/contracts';
 import { authPaths, useSession } from '@/auth';
-import { NotificationsPanel } from '@/features/notifications/NotificationsPanel';
-import { usePush } from '@/features/notifications/push';
-import { useNotifications } from '@/features/notifications/use-notifications';
+import {
+  InboxAnnouncements,
+  InboxBell,
+  NOTIFICATION_PREFERENCES_PATH,
+  ShellInboxProvider,
+  useContentAvailable,
+} from '@/features/notifications/content-inbox';
+import { unsubscribeBeforeLogout, usePush } from '@/features/notifications/push';
 import { buildNavigation, flattenNavigation } from '@/modules/compose';
 import { useShell } from '@/shell-context';
 import { ABOUT_ITEM, HOME_ITEM, PROFILE_PATH, isPathActive } from './nav';
@@ -50,10 +54,19 @@ function useNavigationModel(modules: ReturnType<typeof useShell>['modules']) {
   return { navigation, canSee, paletteItems };
 }
 
-function useUserMenuItems(push: ReturnType<typeof usePush>): UserMenuItem[] {
+function useUserMenuItems(push: ReturnType<typeof usePush>, inbox: boolean): UserMenuItem[] {
   const navigate = useNavigate();
   return [
     { id: 'profile', label: 'Mi perfil', onSelect: () => void navigate(PROFILE_PATH) },
+    ...(inbox
+      ? [
+          {
+            id: 'notification-preferences',
+            label: 'Preferencias de notificaciones',
+            onSelect: () => void navigate(NOTIFICATION_PREFERENCES_PATH),
+          },
+        ]
+      : []),
     ...(push.available && !push.subscribed
       ? [
           {
@@ -73,80 +86,77 @@ export function MainLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [panelOpen, setPanelOpen] = useState(false);
   const { navigation, canSee, paletteItems } = useNavigationModel(modules);
 
-  const notifications = useNotifications({ http: contentHttp, events, enabled: true });
-  const push = usePush(notifications.api, notifications.available, env.BASE_URL);
-  const userItems = useUserMenuItems(push);
+  const content = useContentAvailable(contentHttp, true);
+  const push = usePush(content.api, content.available, env.BASE_URL);
+  const userItems = useUserMenuItems(push, content.available);
+
+  // Antes de destruir la sesión se quitan las suscripciones push de esta sesión (best-effort: no bloquea el cierre).
+  const signOut = async () => {
+    if (content.available) await unsubscribeBeforeLogout(content.api);
+    void navigate(authPaths.loggedOut);
+    await logout();
+  };
 
   const name = session?.displayName ?? session?.username ?? '';
 
   return (
-    <AppShell
-      sidebar={
-        <Sidebar
-          items={navigation}
-          canSee={canSee}
-          isActive={(path) => isPathActive(pathname, path)}
-          renderLink={({ item, className, children, onClick }) => (
-            <NavLink to={item.path} end={item.path === '/'} className={className} onClick={onClick}>
-              {children}
-            </NavLink>
-          )}
-        />
-      }
-      header={
-        <Topbar
-          logo={<BrandLogo />}
-          search={
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full max-w-xs justify-start text-muted-foreground"
-              onClick={() => setPaletteOpen(true)}
-            >
-              Buscar… <kbd className="ml-auto text-xs">Ctrl K</kbd>
-            </Button>
-          }
-          brandSelector={<BrandSelector />}
-          themeToggle={<ThemeToggle />}
-          notifications={
-            notifications.available ? (
-              <NotificationsBell count={notifications.count} onClick={() => setPanelOpen(true)} />
-            ) : null
-          }
-          userMenu={
-            <UserMenu
-              user={{
-                name,
-                ...(session?.email ? { email: session.email } : {}),
-                ...(session?.avatarUrl ? { avatarUrl: session.avatarUrl } : {}),
-              }}
-              items={userItems}
-              // Se navega primero a la pantalla pública: al limpiarse la sesión, RequireAuth no redirige al login.
-              // Con endSessionUrl el runtime de sesión sale al IdP.
-              onLogout={() => {
-                void navigate(authPaths.loggedOut);
-                void logout();
-              }}
-            />
-          }
-        />
-      }
-    >
-      <Outlet />
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={paletteItems} />
-      {notifications.available ? (
-        <NotificationsPanel
-          open={panelOpen}
-          onOpenChange={setPanelOpen}
-          api={notifications.api}
-          onRead={notifications.markRead}
-          onReadAll={notifications.markAllRead}
-          onRemove={notifications.remove}
-        />
-      ) : null}
-    </AppShell>
+    <ShellInboxProvider http={contentHttp}>
+      <AppShell
+        sidebar={
+          <Sidebar
+            items={navigation}
+            canSee={canSee}
+            isActive={(path) => isPathActive(pathname, path)}
+            renderLink={({ item, className, children, onClick }) => (
+              <NavLink
+                to={item.path}
+                end={item.path === '/'}
+                className={className}
+                onClick={onClick}
+              >
+                {children}
+              </NavLink>
+            )}
+          />
+        }
+        header={
+          <Topbar
+            logo={<BrandLogo />}
+            search={
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full max-w-xs justify-start text-muted-foreground"
+                onClick={() => setPaletteOpen(true)}
+              >
+                Buscar… <kbd className="ml-auto text-xs">Ctrl K</kbd>
+              </Button>
+            }
+            brandSelector={<BrandSelector />}
+            themeToggle={<ThemeToggle />}
+            notifications={content.available ? <InboxBell events={events} /> : null}
+            userMenu={
+              <UserMenu
+                user={{
+                  name,
+                  ...(session?.email ? { email: session.email } : {}),
+                  ...(session?.avatarUrl ? { avatarUrl: session.avatarUrl } : {}),
+                }}
+                items={userItems}
+                // Se quitan las suscripciones push y se navega a la pantalla pública antes de limpiar la sesión: así
+                // RequireAuth no redirige al login. Con endSessionUrl el runtime de sesión sale al IdP.
+                onLogout={() => void signOut()}
+              />
+            }
+          />
+        }
+      >
+        <Outlet />
+        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={paletteItems} />
+        {content.available ? <InboxAnnouncements /> : null}
+      </AppShell>
+    </ShellInboxProvider>
   );
 }
