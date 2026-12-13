@@ -46,6 +46,18 @@ describe('composición con los 4 módulos publicados', () => {
     }
   });
 
+  it('la navegación de auditoría de admin aparece con admin:audit.read (y sólo con sus permisos)', () => {
+    const base = paths(['admin:audit.read']);
+    expect(base).toContain('/admin/audit');
+    expect(base).not.toContain('/admin/audit/changes');
+    expect(base).not.toContain('/admin/audit/integrity');
+    const all = paths(['admin:audit.read', 'admin:data-audit.read', 'admin:audit.verify']);
+    expect(all).toEqual(
+      expect.arrayContaining(['/admin/audit', '/admin/audit/changes', '/admin/audit/integrity']),
+    );
+    expect(paths(['admin:users.read'])).not.toContain('/admin/audit');
+  });
+
   it('un usuario crm-viewer no ve admin ni content', () => {
     const list = paths(['crm:companies.read', 'crm:contacts.read', 'crm:deals.read']);
     expect(startsWithSection(list, '/crm')).toBe(true);
