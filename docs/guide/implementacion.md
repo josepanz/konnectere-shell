@@ -161,13 +161,34 @@ No editar a mano lo que está entre marcadores. Si faltan, la CLI falla con `fal
 
 Reglas que aplica la CLI:
 
-- Si el paquete no publicó el dist-tag del canal, se usa `latest` y se avisa. Cuando el MFE publique el canal, corré
-  `pnpm mfe:sync-channel <canal>` para moverlo.
+- Se elige la versión **más nueva por semver** entre el dist-tag del canal y los de los canales más estables:
+  `beta` = max(beta, next, latest), `next` = max(next, latest), `latest` = latest. Si el dist-tag del canal no existe o
+  quedó detrás de uno más estable (por ejemplo `next` 1.0.4-next.1 frente a `latest` 1.0.4), se usa el más estable y se
+  avisa. Cuando el canal lo supere, corré `pnpm mfe:sync-channel <canal>` para moverlo. `mfe:list` y el reporte de atraso
+  comparan contra la misma versión efectiva.
 - `--channel` tiene prioridad sobre la rama. Valores válidos: `beta`, `next`, `latest`.
 - La CLI pide el token con `npm_config_//npm.pkg.github.com/:_authToken` o `NODE_AUTH_TOKEN`, y si no están usa
   `gh auth token`. El token viaja sólo en el entorno del proceso hijo.
 - Las versiones se instalan **exactas**. Por eso `mfe:list` puede marcar «ATRASADO» y `mfe:sync-channel` es el paso que
   las mueve. Las versiones nuevas también llegan solas por el workflow `mfe-bump.yml` (ADR 0011).
+
+## Promoción entre ramas
+
+`develop`, `qa` y `master` difieren a propósito en `package.json`, `pnpm-lock.yaml` y `CHANGELOG.md`: cada rama lleva su
+versión, los MFE de su canal y las notas de su release. Un PR normal `develop`→`qa` o `qa`→`master` arrastra esos tres
+archivos del origen y mete betas en qa y master. Por eso la promoción no se hace con un PR a mano
+(ADR 0015 de `konnectere-platform`).
+
+| Pieza                                                                       | Qué hace                                                                                                                                                                                               |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Workflow `MFE promote` (`mfe-promote.yml`, `workflow_dispatch`)             | Opciones `develop-to-qa`, `qa-to-master`, `master-to-qa`, `qa-to-develop`. Corta `prom/<origen>-to-<destino>` desde el destino, mergea el origen y restaura los tres archivos del destino. Abre el PR. |
+| `node scripts/mfe/promote.mjs --from develop --to qa [--dry-run] [--no-pr]` | Lo mismo en local (necesita `gh` autenticado).                                                                                                                                                         |
+| Check `MFE channel guard` (`mfe-channel-guard.yml`)                         | En PRs hacia `qa` y `master` falla si el PR cambia un `@konnectere/*-web` a otro canal: `qa` no acepta `-beta`, `master` sólo estables.                                                                |
+
+Pasos: correr el workflow, esperar el CI del PR `prom/*`, mergear con merge commit y, tras el release de `master`, hacer
+el back-merge (`master-to-qa`, luego `qa-to-develop`). Si el origen no aporta nada más que esos tres archivos, el script
+no abre PR. Un conflicto en otro archivo aborta: resolverlo a mano en la rama `prom/*`. Los workflows y scripts son
+plantillas de `konnectere-platform` (`sync-templates --kind web --shell`): no se editan acá.
 
 ## Crear un MFE nuevo desde cero
 
