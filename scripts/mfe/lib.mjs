@@ -7,7 +7,6 @@ export const TARGET_BY_CHANNEL = { beta: 'develop', next: 'qa', latest: 'master'
 /** dist-tag de npm de cada rama larga (para el reporte de atraso). */
 export const CHANNELS = ['beta', 'next', 'latest'];
 
-const AUTO_MERGE = 'auto-merge';
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const PACKAGE = /^@josepanz\/konnectere-([a-z0-9]+(?:-[a-z0-9]+)*-web)$/;
 
@@ -42,9 +41,9 @@ export function decideMode(texts, channel) {
   if (any('skip')) return { mode: 'skip', reason: '[skip]/[no-install] encontrado' };
   let mode;
   if (any('mr')) mode = 'mr';
-  else if (any('autoMerge')) mode = AUTO_MERGE;
+  else if (any('autoMerge')) mode = 'auto-merge';
   if (!mode) return { mode: 'none', reason: 'sin palabra clave' };
-  if (mode === AUTO_MERGE && channel === 'latest') {
+  if (mode === 'auto-merge' && channel === 'latest') {
     return { mode: 'mr', reason: 'auto-merge degradado a mr en latest (master)', degraded: true };
   }
   return { mode, reason: `[${mode}] encontrado` };
@@ -81,7 +80,7 @@ export function planBump({ package: pkg, version, channel, mode }) {
   const target = targetForChannel(channel);
   if (!target) throw new Error(`canal inválido: '${channel}' (beta|next|latest)`);
   const normalized = String(mode ?? 'mr').toLowerCase();
-  if (!['mr', AUTO_MERGE].includes(normalized))
+  if (!['mr', 'auto-merge'].includes(normalized))
     throw new Error(`modo inválido: '${mode}' (mr|auto-merge)`);
   const id = match[1];
   return {
@@ -90,7 +89,7 @@ export function planBump({ package: pkg, version, channel, mode }) {
     spec: `npm:${pkg}@${version}`,
     target,
     // Producción siempre se revisa a mano.
-    mode: target === 'master' && normalized === AUTO_MERGE ? 'mr' : normalized,
+    mode: target === 'master' && normalized === 'auto-merge' ? 'mr' : normalized,
     branch: `mfe/${id}-${version}`,
     branchPrefix: `mfe/${id}-`,
     title: `chore(mfe): ${pkg} ${version}`,
@@ -114,4 +113,14 @@ export function replaceDependency(source, alias, spec) {
 export function installedVersion(spec) {
   const m = /@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(spec ?? '');
   return m ? m[1] : undefined;
+}
+
+/** Paquete de un spec de alias `npm:@scope/nombre@version` (sin regex: evita backtracking super-lineal). */
+export function aliasPackage(spec) {
+  if (!spec?.startsWith('npm:@')) return undefined;
+  const rest = spec.slice(4);
+  const slash = rest.indexOf('/');
+  const at = rest.indexOf('@', 1);
+  if (slash < 2 || at <= slash + 1) return undefined;
+  return rest.slice(0, at);
 }
