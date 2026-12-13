@@ -29,6 +29,8 @@ tests e2e). Si una guía y el código difieren, manda el código.
 1. Quiero **ver el shell andando** sin backends: `pnpm dev:mocks` (ver [implementacion.md](implementacion.md#correr-en-desarrollo)).
 2. Quiero **saber qué ve cada rol**: [pantallas.md](pantallas.md#permisos-y-guard).
 3. Quiero **cambiar una variable de entorno**: [configuracion.md](configuracion.md).
+   Marca propia, idioma y renombrar textos: [configuracion.md](configuracion.md#6-marca-propia-brand--brand_url) y
+   [implementacion.md](implementacion.md#marca-e-idioma-propios-paso-a-paso).
 4. Quiero **sumar un MFE**: [implementacion.md](implementacion.md#crear-un-mfe-nuevo-desde-cero).
 
 ## Convenciones de esta guía

@@ -130,23 +130,25 @@ describe('composición de rutas', () => {
   it('una ruta de un módulo caído muestra su aviso de indisponibilidad', async () => {
     renderShell({
       modules: [crm],
-      failures: [{ id: 'admin', displayName: 'Admin', reason: 'remote', message: 'remote caído' }],
-      path: '/admin/users',
+      failures: [
+        { id: 'reportes', displayName: 'Reportes', reason: 'remote', message: 'remote caído' },
+      ],
+      path: '/reportes/lista',
     });
-    expect(await screen.findByText(/El módulo «Admin» no está disponible/)).toBeInTheDocument();
+    expect(await screen.findByText(/El módulo «Reportes» no está disponible/)).toBeInTheDocument();
     expect(screen.getByText('remote caído')).toBeInTheDocument();
   });
 
   it('la home lista una tarjeta por módulo accesible y los módulos con error', async () => {
     renderShell({
       modules: [crm],
-      failures: [{ id: 'admin', reason: 'remote', message: 'sin conexión' }],
+      failures: [{ id: 'reportes', reason: 'remote', message: 'sin conexión' }],
     });
     const card = await screen.findByTestId('module-card-crm');
     expect(within(card).getByText('CRM')).toBeInTheDocument();
     expect(within(card).getByText('Contactos')).toBeInTheDocument();
     expect(within(card).queryByText('Reportes')).not.toBeInTheDocument();
-    expect(screen.getByText(/Módulo «admin» no disponible/)).toBeInTheDocument();
+    expect(screen.getByText(/Módulo «reportes» no disponible/)).toBeInTheDocument();
     expect(screen.getByText('Hola, Ada Test')).toBeInTheDocument();
   });
 
@@ -158,8 +160,8 @@ describe('composición de rutas', () => {
 
   it('la página Acerca de muestra versión y fecha de build', async () => {
     renderShell({ modules: [crm], path: '/about' });
-    expect(await screen.findByTestId('about-Versión')).toHaveTextContent(__APP_VERSION__);
-    expect(screen.getByTestId('about-Compilado')).toHaveTextContent(__BUILD_TIME__);
+    expect(await screen.findByTestId('about-version')).toHaveTextContent(__APP_VERSION__);
+    expect(screen.getByTestId('about-built')).toHaveTextContent(__BUILD_TIME__);
     expect(screen.getByText('CRM')).toBeInTheDocument();
   });
 

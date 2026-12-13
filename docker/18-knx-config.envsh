@@ -15,7 +15,7 @@ knx_json_escape() {
 {
   echo "// Generado al arrancar el contenedor desde variables de entorno. No editar."
   echo "window.__KNX_ENV__ = {"
-  for knx_name in APP_NAME DEFAULT_BRAND MF_ENABLED REMOTES_URL SENTRY_DSN ENVIRONMENT; do
+  for knx_name in APP_NAME DEFAULT_BRAND BRAND BRAND_URL DEFAULT_LOCALE SUPPORTED_LOCALES I18N_OVERRIDES_URL MF_ENABLED REMOTES_URL SENTRY_DSN ENVIRONMENT; do
     eval "knx_value=\${$knx_name-}"
     if [ -n "$knx_value" ]; then
       printf '  "%s": "%s",\n' "$knx_name" "$(knx_json_escape "$knx_value")"
@@ -31,6 +31,15 @@ elif [ -n "${REMOTES_JSON-}" ]; then
 elif [ ! -f "$CONFIG_DIR/remotes.json" ]; then
   echo '[]' > "$CONFIG_DIR/remotes.json"
 fi
+
+# Marca y textos propios del operador: si se montan archivos (p. ej. un ConfigMap en /etc/knx/branding), se publican en
+# /config/ para usarlos con BRAND_URL=/config/brand.json e I18N_OVERRIDES_URL=/config/i18n-overrides.json.
+for knx_file in brand.json i18n-overrides.json; do
+  if [ -f "/etc/knx/branding/$knx_file" ]; then
+    cp "/etc/knx/branding/$knx_file" "$CONFIG_DIR/$knx_file"
+  fi
+done
+unset knx_file
 
 # Orígenes permitidos por la CSP: los de remotes.json + CSP_EXTRA_ORIGINS. Sólo se aceptan orígenes bien formados.
 knx_origins="$(

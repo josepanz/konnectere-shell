@@ -17,7 +17,7 @@ test.describe('shell con MSW', () => {
     // 3. Navegar por la sidebar.
     await nav.getByText('Acerca de').click();
     await expect(page).toHaveURL(/\/about$/);
-    await expect(page.getByTestId('about-Versión')).not.toBeEmpty();
+    await expect(page.getByTestId('about-version')).not.toBeEmpty();
 
     // 4. Paleta de comandos.
     await page.keyboard.press('Control+k');
