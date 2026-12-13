@@ -2,8 +2,6 @@ import type { HttpClient } from '@konnectere/contracts';
 import { SILENT_HEADER } from '@/lib/api';
 import {
   NOTIFICATION_ROUTES,
-  notificationPath,
-  type NotificationPage,
   type PushSubscriptionRequest,
   type UnreadCount,
   type VapidPublicKey,
@@ -11,24 +9,17 @@ import {
 
 const silent = { headers: { [SILENT_HEADER]: '1' } };
 
-/** Cliente del centro de notificaciones (BFF de contenido, `/api/content/v1`). Sin toasts por errores. */
+/** Alcance al cerrar sesión: `session` borra sólo las suscripciones push de esta sesión. */
+export type PushUnsubscribeScope = 'session' | 'device' | 'all';
+
+/**
+ * Cliente mínimo del BFF de contenido (`/api/content/v1`) para lo que el shell hace por sí mismo: comprobar que el
+ * servicio responde, registrar/quitar Web Push y limpiarlo al salir. La bandeja, los anuncios y las preferencias los
+ * resuelven los componentes de `@konnectere/content-web`. Sin toasts por errores.
+ */
 export function createNotificationsApi(http: HttpClient) {
   return {
-    list: (params: { cursor?: string | null; limit?: number; unread?: boolean }) =>
-      http.get<NotificationPage>(NOTIFICATION_ROUTES.list, {
-        ...silent,
-        query: {
-          ...(params.cursor ? { cursor: params.cursor } : {}),
-          limit: params.limit ?? 20,
-          ...(params.unread ? { unread: true } : {}),
-        },
-      }),
     unreadCount: () => http.get<UnreadCount>(NOTIFICATION_ROUTES.unreadCount, silent),
-    markRead: (id: string) =>
-      http.post<undefined>(notificationPath(NOTIFICATION_ROUTES.read, id), undefined, silent),
-    markAllRead: () => http.post<undefined>(NOTIFICATION_ROUTES.readAll, undefined, silent),
-    remove: (id: string) =>
-      http.delete<undefined>(notificationPath(NOTIFICATION_ROUTES.remove, id), silent),
     vapidPublicKey: () => http.get<VapidPublicKey>(NOTIFICATION_ROUTES.vapidPublicKey, silent),
     subscribePush: (body: PushSubscriptionRequest) =>
       http.post<undefined, PushSubscriptionRequest>(
@@ -36,7 +27,15 @@ export function createNotificationsApi(http: HttpClient) {
         body,
         silent,
       ),
+    unsubscribePush: (scope: PushUnsubscribeScope) =>
+      http.post<{ removed: number }, { scope: PushUnsubscribeScope }>(
+        PUSH_UNSUBSCRIBE_PATH,
+        { scope },
+        silent,
+      ),
   };
 }
+
+export const PUSH_UNSUBSCRIBE_PATH = `${NOTIFICATION_ROUTES.pushSubscriptions}/unsubscribe`;
 
 export type NotificationsApi = ReturnType<typeof createNotificationsApi>;
