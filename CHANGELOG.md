@@ -1,3 +1,9 @@
+## [1.3.0-next.3](https://github.com/josepanz/konnectere-shell/compare/v1.3.0-next.2...v1.3.0-next.3) (2026-12-13)
+
+### Features
+
+* **notifications:** campana, anuncios y preferencias de content-web; baja de push al cerrar sesion ([7745bd9](https://github.com/josepanz/konnectere-shell/commit/7745bd90531cdc4be0772288b6926bf41ffca7b5))
+
 ## [1.3.0-next.2](https://github.com/josepanz/konnectere-shell/compare/v1.3.0-next.1...v1.3.0-next.2) (2026-12-13)
 
 ## [1.3.0-next.1](https://github.com/josepanz/konnectere-shell/compare/v1.2.15...v1.3.0-next.1) (2026-12-13)
