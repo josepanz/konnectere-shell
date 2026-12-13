@@ -71,3 +71,9 @@ y abre un PR hacia la rama del canal (`develop` = `beta`, `qa` = `next`, `master
 palabras clave `[auto-merge]` o `[mr]`/`[pr]` en su PR, descripción o commit; `[skip]` o `[no-install]` lo anula. No uses esas
 palabras en commits del shell. Alta, baja y listado de MFEs a mano: `pnpm mfe:add`, `pnpm mfe:remove`, `pnpm mfe:list`
 y `pnpm mfe:sync-channel`.
+
+## Promoción entre ramas
+
+`develop`, `qa` y `master` difieren a propósito en `package.json`, `pnpm-lock.yaml` y `CHANGELOG.md`. No abras PR de promoción a
+mano: corré el workflow `MFE promote` (develop-to-qa, qa-to-master y back-merge), que conserva esos tres archivos del destino.
+El check `MFE channel guard` falla si un PR a `qa` o `master` mete un MFE de otro canal.
