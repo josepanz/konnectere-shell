@@ -1,0 +1,13 @@
+# Ejemplo (no se despliega solo): agregar este generador al overlay del ambiente para publicar la marca y los textos propios.
+# El Deployment monta el ConfigMap opcional `konnectere-shell-branding` (componente runtime-config) y el arranque copia los
+# archivos a /config/. Luego, en el ConfigMap `konnectere-shell`: BRAND_URL=/config/brand.json e
+# I18N_OVERRIDES_URL=/config/i18n-overrides.json. El logo/favicon deben ser https:, una ruta del mismo origen o data:image/.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+configMapGenerator:
+  - name: konnectere-shell-branding
+    files:
+      - brand.json
+      - i18n-overrides.json
+generatorOptions:
+  disableNameSuffixHash: true
