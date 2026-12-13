@@ -5,6 +5,8 @@ import type { AppNotification } from '@/features/notifications/types';
 const AUTH = '/api/auth/v1';
 const CONTENT = '/api/content/v1';
 const STORAGE_KEY = 'knx:mock:session';
+const SHOWN_KEY = 'knx:mock:announcements-shown';
+const PREFS_KEY = 'knx:mock:preferences';
 
 export const DEMO_SESSION: Session = {
   userId: 'u-demo',
@@ -25,9 +27,30 @@ function problem(status: number, title: string): Response {
   );
 }
 
+export interface MockAnnouncement {
+  id: string;
+  title: string;
+  body: string;
+  priority: number;
+  actionLabel?: string;
+  actionUrl?: string;
+}
+
+export interface MockPreference {
+  eventKey: string;
+  name: string;
+  description?: string;
+  category: string;
+  mandatory: boolean;
+  channels: { channel: 'email' | 'sms' | 'push' | 'inbox'; enabled: boolean; locked: boolean }[];
+}
+
 export interface MockState {
   session: Session | null;
   notifications: AppNotification[];
+  /** Anuncios al login pendientes: al mostrarse (`POST .../shown`) dejan de listarse (tope diario de 1). */
+  announcements: MockAnnouncement[];
+  preferences: MockPreference[];
   /** Emite una notificación nueva ~1,5 s después de abrir el stream (una vez por carga). */
   emitOnStream: boolean;
 }
@@ -40,12 +63,63 @@ function storage(): Storage | undefined {
   }
 }
 
+function readJson<T>(key: string): T | undefined {
+  const raw = storage()?.getItem(key);
+  return raw ? (JSON.parse(raw) as T) : undefined;
+}
+
 export function createMockState(overrides: Partial<MockState> = {}): MockState {
   const stored = storage()?.getItem(STORAGE_KEY);
   const now = Date.now();
+  const state = buildState(stored, now, overrides);
+  // Estado del "servidor" que sobrevive a una recarga de la página (como un backend real).
+  const shown = readJson<string[]>(SHOWN_KEY) ?? [];
+  state.announcements = state.announcements.filter((item) => !shown.includes(item.id));
+  state.preferences = readJson<MockPreference[]>(PREFS_KEY) ?? state.preferences;
+  return state;
+}
+
+function buildState(
+  stored: string | null | undefined,
+  now: number,
+  overrides: Partial<MockState>,
+): MockState {
   return {
     session: stored ? (JSON.parse(stored) as Session) : null,
     emitOnStream: true,
+    announcements: [
+      {
+        id: 'a-1',
+        title: 'Mantenimiento programado',
+        body: 'El sábado a las 22:00 habrá una ventana de mantenimiento.',
+        priority: 50,
+        actionLabel: 'Ver detalle',
+        actionUrl: '/about',
+      },
+    ],
+    preferences: [
+      {
+        eventKey: 'order.shipped',
+        name: 'Pedido enviado',
+        description: 'Aviso cuando un pedido sale de la bodega.',
+        category: 'ventas',
+        mandatory: false,
+        channels: [
+          { channel: 'email', enabled: true, locked: false },
+          { channel: 'inbox', enabled: true, locked: false },
+        ],
+      },
+      {
+        eventKey: 'security.new-device',
+        name: 'Acceso desde un dispositivo nuevo',
+        category: 'security',
+        mandatory: true,
+        channels: [
+          { channel: 'email', enabled: true, locked: true },
+          { channel: 'inbox', enabled: true, locked: true },
+        ],
+      },
+    ],
     notifications: [
       {
         id: 'n-1',
@@ -203,6 +277,47 @@ function notificationHandlers(state: MockState): HttpHandler[] {
       return new HttpResponse(null, { status: 204 });
     }),
     http.get(`${CONTENT}/push/vapid-public-key`, () => HttpResponse.json({ key: null })),
+    http.post(`${CONTENT}/push/subscriptions/unsubscribe`, () => HttpResponse.json({ removed: 0 })),
+    ...inboxExtrasHandlers(state),
+  ];
+}
+
+/** Anuncios al login y preferencias del usuario (content-web). */
+function inboxExtrasHandlers(state: MockState): HttpHandler[] {
+  return [
+    http.get(
+      `${CONTENT}/notifications/me/announcements/pending`,
+      () =>
+        requireSession(state) ??
+        HttpResponse.json({
+          items: [...state.announcements].sort((a, b) => b.priority - a.priority),
+        }),
+    ),
+    http.post(`${CONTENT}/notifications/me/announcements/:id/shown`, ({ params }) => {
+      state.announcements = state.announcements.filter((item) => item.id !== params.id);
+      storage()?.setItem(
+        SHOWN_KEY,
+        JSON.stringify([...(readJson<string[]>(SHOWN_KEY) ?? []), String(params.id)]),
+      );
+      return HttpResponse.json({ shownToday: 1, remaining: 0, capped: true });
+    }),
+    http.get(
+      `${CONTENT}/notifications/me/preferences`,
+      () => requireSession(state) ?? HttpResponse.json({ items: state.preferences }),
+    ),
+    http.put(`${CONTENT}/notifications/me/preferences`, async ({ request }) => {
+      const body = (await request.json()) as {
+        preferences: { eventKey: string; channel: string; enabled: boolean }[];
+      };
+      for (const change of body.preferences) {
+        const channel = state.preferences
+          .find((item) => item.eventKey === change.eventKey && !item.mandatory)
+          ?.channels.find((c) => c.channel === change.channel);
+        if (channel) channel.enabled = change.enabled;
+      }
+      storage()?.setItem(PREFS_KEY, JSON.stringify(state.preferences));
+      return HttpResponse.json({ items: state.preferences });
+    }),
   ];
 }
 
