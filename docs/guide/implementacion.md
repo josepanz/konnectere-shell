@@ -366,7 +366,7 @@ Fuente: `src/main.tsx`, `src/config/env.ts`, `src/bootstrap.ts`, `docker/18-knx-
 flowchart TD
   A["Contenedor: 18-knx-config.envsh<br/>escribe config/env.js, remotes.json y CSP"] --> B["index.html carga /config/env.js<br/>(window.__KNX_ENV__)"]
   B --> C["main.tsx: start()"]
-  C --> D["readEnv(): valores VITE_* de desarrollo<br/>+ window.__KNX_ENV__ -> zod"]
+  C --> D["readEnv(): window.__KNX_ENV__<br/>+ overrides VITE_* (sólo dev) -> zod"]
   D -- inválido --> FATAL["ErrorState: No se pudo iniciar la aplicación"]
   D -- válido --> T["initTelemetry (SENTRY_DSN opcional)"]
   T --> M{MOCKS?}
@@ -427,10 +427,6 @@ Notas sobre el fallback:
 
 ## Limitaciones conocidas
 
-- `VITE_MF_ENABLED` y `VITE_REMOTES_URL` no tienen efecto en `vite dev` mientras `public/config/env.js` defina esas
-  claves (sección [configuracion.md](configuracion.md#3-variables-de-build)).
-- `registerShellIcons()` no registra íconos propios (`registerIcons({})`). Los `NavItem.icon` usan el set por defecto de
-  `@konnectere/ui`.
 - El `ModuleContext.i18n.locale` es fijo en `es` (`src/modules/context.ts`).
 - El campo `permissions` de los manifests no lo lee el shell: es documentación del módulo.
 - El guard de permisos del shell es sólo de UI (ver [pantallas.md](pantallas.md#permisos-y-guard)).

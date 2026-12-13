@@ -90,7 +90,7 @@ Sin recompilar el shell: activar `MF_ENABLED=true` y publicar el remote en `conf
 ```
 
 El remote expone `./module` (default export `KonnectereModule`) y se carga con `loadRemote('crm/module')`; pasa por
-la misma validación y composición. Un remote caído (red, timeout de 10 s, sin `./module`) aparece como módulo con error.
+la misma validación y composición. Un remote caído (red, timeout de 10 s, sin `./module`) se registra como `ModuleFailure` (se omite del menú y su ruta muestra «El módulo no está disponible»).
 Compartidos singleton: `react`, `react-dom`, `react-router`, `@tanstack/react-query`, `@konnectere/ui`,
 `@konnectere/contracts`. En el contenedor los orígenes de `remotes.json` se agregan solos a la CSP. Compatibilidad:
 `@module-federation/vite` 1.26.0 compila sobre Vite 8.4 (verificado en este repo con `vite build` y la imagen Docker);
