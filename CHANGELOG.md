@@ -1,3 +1,9 @@
+## [1.3.0-beta.7](https://github.com/josepanz/konnectere-shell/compare/v1.3.0-beta.6...v1.3.0-beta.7) (2026-12-18)
+
+### Bug Fixes
+
+* **docker:** invalidar a diario la capa apk upgrade con OS_PATCH_EPOCH ([92156f8](https://github.com/josepanz/konnectere-shell/commit/92156f8cb7d2894bde164b5d8b0829c24d38f8d8))
+
 ## [1.3.0-beta.6](https://github.com/josepanz/konnectere-shell/compare/v1.3.0-beta.5...v1.3.0-beta.6) (2026-12-18)
 
 ## [1.3.0-beta.5](https://github.com/josepanz/konnectere-shell/compare/v1.3.0-beta.4...v1.3.0-beta.5) (2026-12-13)
