@@ -1,3 +1,9 @@
+## [1.5.4](https://github.com/josepanz/konnectere-shell/compare/v1.5.3...v1.5.4) (2026-12-18)
+
+### Bug Fixes
+
+* **docker:** invalidar a diario la capa apk upgrade con OS_PATCH_EPOCH ([92156f8](https://github.com/josepanz/konnectere-shell/commit/92156f8cb7d2894bde164b5d8b0829c24d38f8d8))
+
 ## [1.5.3](https://github.com/josepanz/konnectere-shell/compare/v1.5.2...v1.5.3) (2026-12-18)
 
 ## [1.5.2](https://github.com/josepanz/konnectere-shell/compare/v1.5.1...v1.5.2) (2026-12-13)
