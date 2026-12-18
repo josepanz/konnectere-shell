@@ -1,3 +1,5 @@
+## [1.5.3](https://github.com/josepanz/konnectere-shell/compare/v1.5.2...v1.5.3) (2026-12-18)
+
 ## [1.5.2](https://github.com/josepanz/konnectere-shell/compare/v1.5.1...v1.5.2) (2026-12-13)
 
 ## [1.5.1](https://github.com/josepanz/konnectere-shell/compare/v1.5.0...v1.5.1) (2026-12-13)
