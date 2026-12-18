@@ -58,6 +58,13 @@ describe('composición con los 4 módulos publicados', () => {
     expect(paths(['admin:users.read'])).not.toContain('/admin/audit');
   });
 
+  it('la navegación de Reglas y Ejecuciones de content aparece con content:rules.read', () => {
+    const list = paths(['content:rules.read']);
+    expect(list).toEqual(expect.arrayContaining(['/content/rules', '/content/emissions']));
+    expect(paths(['content:templates.read'])).not.toContain('/content/rules');
+    expect(paths(['content:templates.read'])).not.toContain('/content/emissions');
+  });
+
   it('un usuario crm-viewer no ve admin ni content', () => {
     const list = paths(['crm:companies.read', 'crm:contacts.read', 'crm:deals.read']);
     expect(startsWithSection(list, '/crm')).toBe(true);
