@@ -137,6 +137,15 @@ El ecosistema completo (Postgres, Redis, IdP, BFFs) se levanta con el compose de
 NPM_TOKEN=$(gh auth token) docker compose up --build    # http://localhost:8080
 ```
 
+### Kit de e2e (`@konnectere/e2e-kit`)
+
+Los specs usan el kit de konnectere-platform (`docs/guide/e2e-kit.md` allí): `playwright.config.ts` con `konnectereConfig`
+(locale es-ES, `@real` sólo con `E2E_REAL=true`, trace/screenshot/video al fallar), fixtures `login`, `shell` (`ShellPage`:
+sidebar, menú de usuario, idioma, paleta, campana), `problems` (errores de consola y 5xx), `sessionMock`/`sessionPermissions`
+(sesión simulada en los mocks MSW, sin login) y `setRuntimeEnv` (`window.__KNX_ENV__`). `e2e/a11y-session.spec.ts` aplica
+`expectA11y` (lang, title, un único main, alt, nombres accesibles y labels) al login, la home, «Acerca de» y el 404, y
+prueba una sesión simulada con permisos acotados (sólo CRM, admin con 403 propio).
+
 ### E2E de Module Federation (`pnpm e2e`, `e2e/federation.spec.ts`)
 
 Carga un remote real en el navegador: `e2e/remote-fixture` se compila con `@module-federation/vite` (mismo contrato que el
@@ -169,7 +178,7 @@ export "npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token)"   # bash
 | --------------------------------------- | ----------------------------------------------------------------------- |
 | `pnpm lint` / `typecheck` / `test`      | ESLint, `tsc --noEmit`, Vitest + Testing Library (umbral 80% líneas)    |
 | `pnpm build`                            | Typecheck + Vite (con plugin de Module Federation)                      |
-| `pnpm e2e`                              | Playwright con MSW (login, home, navegación, campana, logout)           |
+| `pnpm e2e`                              | Playwright con MSW (login, navegación, campana, logout, a11y básica)    |
 | `pnpm e2e:real`                         | Specs `@real` contra compose + auth-bff (`E2E_REAL=true`)               |
 | `pnpm check:size`                       | Presupuesto de bundle (`bundle-budget.json`, gzip/brotli) tras el build |
 | `pnpm mfe:add/remove/list/sync-channel` | Alta, baja, listado y sincronía de canal de MFEs (ver arriba)           |
