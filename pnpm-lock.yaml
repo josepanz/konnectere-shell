@@ -235,8 +235,8 @@ importers:
         specifier: npm:@josepanz/konnectere-commitlint-config@^1.5.0
         version: '@josepanz/konnectere-commitlint-config@1.5.0'
       '@konnectere/e2e-kit':
-        specifier: npm:@josepanz/konnectere-e2e-kit@^1.14.0-beta.3
-        version: '@josepanz/konnectere-e2e-kit@1.14.0-beta.3(@axe-core/playwright@4.14.1(playwright-core@1.66.0))(@playwright/test@1.66.0)'
+        specifier: npm:@josepanz/konnectere-e2e-kit@^1.14.0
+        version: '@josepanz/konnectere-e2e-kit@1.14.0(@axe-core/playwright@4.14.1(playwright-core@1.66.0))(@playwright/test@1.66.0)'
       '@konnectere/eslint-config':
         specifier: npm:@josepanz/konnectere-eslint-config@^1.5.0
         version: '@josepanz/konnectere-eslint-config@1.5.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)'
@@ -802,8 +802,8 @@ packages:
       react-hook-form: ^7.60.0
       react-router: ^8.5.0
 
-  '@josepanz/konnectere-e2e-kit@1.14.0-beta.3':
-    resolution: {integrity: sha512-AQGKKwRH9hTtJdGYRwB8MshZO+NubSJUJUdhWjcATSQ9sDmJOyY3suucKmrCCaDOz9mdQdzy8RTiJgR3FvSpqw==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-e2e-kit/1.14.0-beta.3/a213a43954ea9d0906c750b01a2523649e9990c0}
+  '@josepanz/konnectere-e2e-kit@1.14.0':
+    resolution: {integrity: sha512-gh94CIYK2EuapU/BpcfjHzlxGyhP/TSmPOA7H0cUQ4Ig2jpZ/UpGdLxsudFvGS23D/HFdB7u1LQKRz0OWU9lig==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-e2e-kit/1.14.0/f9c9d25314fa6c9e9867d97abe34afdbac091674}
     peerDependencies:
       '@axe-core/playwright': ^4.10.0
       '@playwright/test': ^1.66.0
@@ -4919,7 +4919,7 @@ snapshots:
       - vest
       - yup
 
-  '@josepanz/konnectere-e2e-kit@1.14.0-beta.3(@axe-core/playwright@4.14.1(playwright-core@1.66.0))(@playwright/test@1.66.0)':
+  '@josepanz/konnectere-e2e-kit@1.14.0(@axe-core/playwright@4.14.1(playwright-core@1.66.0))(@playwright/test@1.66.0)':
     dependencies:
       '@axe-core/playwright': 4.14.1(playwright-core@1.66.0)
       '@playwright/test': 1.66.0

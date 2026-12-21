@@ -2,11 +2,12 @@
 // (e2e/i18n-brand.spec.ts). Nunca van a public/: no se despliegan.
 import { mkdirSync, writeFileSync } from 'node:fs';
 
+const remotePort = process.env.E2E_REMOTE_PORT ?? '4175';
 const dir = new URL('../dist-e2e/config/', import.meta.url);
 mkdirSync(dir, { recursive: true });
 const registries = {
   'remotes-up.json': [
-    { id: 'fed-demo', url: 'http://localhost:4175/remoteEntry.js', enabled: true },
+    { id: 'fed-demo', url: `http://localhost:${remotePort}/remoteEntry.js`, enabled: true },
   ],
   'remotes-down.json': [
     { id: 'fed-demo', url: 'http://localhost:4199/remoteEntry.js', enabled: true },
