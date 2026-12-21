@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { expectLoggedIn, login } from './helpers';
+import { expect, expectLoggedIn, test, type ShellPage } from '@konnectere/e2e-kit';
+import type { Page } from '@playwright/test';
 
 // Smoke real del ecosistema (sólo con E2E_REAL=true): shell (build sin mocks en :5173) + auth-bff (3001), admin-bff (3002),
 // crm-bff (3003, con seed), content (3004, o el que apunte DEV_PROXY_CONTENT) + Postgres, Redis, Keycloak y Mailpit del
@@ -29,26 +29,11 @@ async function loginKeycloak(page: Page, user: string, password: string): Promis
   await expectLoggedIn(page);
 }
 
-async function logout(page: Page, displayName: RegExp): Promise<void> {
-  await page.getByRole('button', { name: displayName }).click();
-  await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click();
-  await expect(page).toHaveURL(/\/auth\/(logged-out|login)/);
-  await page.goto('/about');
-  await expect(page).toHaveURL(/\/auth\/login/);
-}
-
-/** Errores de consola y respuestas 5xx del ecosistema; el 401 de `GET /session` antes de iniciar sesión es esperado. */
-function collectProblems(page: Page): string[] {
-  const problems: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error' && !/status of 401/.test(message.text()))
-      problems.push(`console: ${message.text()}`);
-  });
-  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
-  page.on('response', (response) => {
-    if (response.status() >= 500) problems.push(`http ${response.status()}: ${response.url()}`);
-  });
-  return problems;
+/** Cierra sesión desde el menú de usuario y comprueba que una ruta protegida vuelve al login. */
+async function logout(shell: ShellPage): Promise<void> {
+  await shell.logout();
+  await shell.goto('/about');
+  await expect(shell.page).toHaveURL(/\/auth\/login/);
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -56,12 +41,13 @@ test.describe.configure({ mode: 'serial' });
 test.describe('@real ecosistema', () => {
   test('@real login local con el admin del seed: 4 módulos, admin, crm, content, difusión por SSE y logout', async ({
     page,
+    shell,
+    login,
   }) => {
     test.setTimeout(120_000);
     await page.goto('/');
     await expect(page).toHaveURL(/\/auth\/login/);
-    await login(page, LOCAL_USER, LOCAL_PASSWORD);
-    await expectLoggedIn(page);
+    await login({ user: LOCAL_USER, password: LOCAL_PASSWORD });
 
     // Home: una tarjeta por módulo accesible (auth, admin, crm y content).
     await expect(page.getByRole('heading', { name: /Hola,/ })).toBeVisible();
@@ -108,11 +94,12 @@ test.describe('@real ecosistema', () => {
     await expect(page.getByRole('dialog').getByText(title)).toBeVisible({ timeout: 15_000 });
     await page.keyboard.press('Escape');
 
-    await logout(page, /^Menú de /);
+    await logout(shell);
   });
 
   test('@real login por Keycloak con demo.admin: ve los 4 módulos y cierra sesión', async ({
     page,
+    shell,
   }) => {
     test.setTimeout(90_000);
     await loginKeycloak(page, KC_ADMIN.user, KC_ADMIN.password);
@@ -121,11 +108,12 @@ test.describe('@real ecosistema', () => {
     }
     await page.goto('/admin/users');
     await expect(page.getByRole('heading', { name: 'Usuarios' })).toBeVisible();
-    await logout(page, /^Menú de /);
+    await logout(shell);
   });
 
   test('@real demo.viewer (sólo crm-viewer): no ve admin ni content y crm queda de sólo lectura', async ({
     page,
+    shell,
   }) => {
     test.setTimeout(90_000);
     await loginKeycloak(page, KC_VIEWER.user, KC_VIEWER.password);
@@ -149,18 +137,18 @@ test.describe('@real ecosistema', () => {
     await expect(page.getByRole('button', { name: 'Editar' })).toHaveCount(0);
     await page.goto('/crm/contacts');
     await expect(page.getByRole('button', { name: /Nuevo contacto/ })).toHaveCount(0);
-    await logout(page, /^Menú de /);
+    await logout(shell);
   });
 
   test('@real operaciones principales: CRM (empresa, contacto, oportunidad) y content (plantilla) sin errores de consola', async ({
     page,
+    login,
+    problems,
   }) => {
     test.setTimeout(120_000);
-    const problems = collectProblems(page);
     const stamp = Date.now();
     await page.goto('/');
-    await login(page, LOCAL_USER, LOCAL_PASSWORD);
-    await expectLoggedIn(page);
+    await login({ user: LOCAL_USER, password: LOCAL_PASSWORD });
 
     // CRM: crear empresa.
     const company = `Empresa e2e ${stamp}`;
@@ -218,6 +206,7 @@ test.describe('@real ecosistema', () => {
   test('@real admin-web crea un rol contra Keycloak real y la Admin API lo confirma', async ({
     page,
     request,
+    problems,
   }) => {
     // eslint-disable-next-line sonarjs/no-skipped-tests -- omisión condicional por entorno, no un test deshabilitado
     test.skip(
@@ -225,7 +214,6 @@ test.describe('@real ecosistema', () => {
       'definir E2E_ADMIN_IDENTITY=keycloak con admin-bff en modo keycloak',
     );
     test.setTimeout(90_000);
-    const problems = collectProblems(page);
     const role = `e2e-role-${Date.now()}`;
     await loginKeycloak(page, KC_ADMIN.user, KC_ADMIN.password);
     await page.goto('/admin/roles');

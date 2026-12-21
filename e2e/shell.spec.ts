@@ -1,31 +1,27 @@
-import { expect, test } from '@playwright/test';
-import { expectLoggedIn, login } from './helpers';
+import { expect, loginWithForm, test } from '@konnectere/e2e-kit';
 
 test.describe('shell con MSW', () => {
-  test('login -> home -> navegar -> campana -> logout', async ({ page }) => {
+  test('login -> home -> navegar -> campana -> logout', async ({ page, shell }) => {
     // 1. Sin sesión, la home redirige al login.
     await page.goto('/');
     await expect(page).toHaveURL(/\/auth\/login/);
-    await login(page);
+    await loginWithForm(page);
 
     // 2. Home con la navegación del shell. El popup de anuncio al login se cierra en el helper (ver el spec de anuncios).
-    await expectLoggedIn(page);
+    await shell.expectLoggedIn();
     await expect(page.getByRole('heading', { name: /Hola, Usuario Demo/ })).toBeVisible();
-    const nav = page.getByRole('navigation', { name: 'Navegación principal' });
-    await expect(nav.getByText('Inicio')).toBeVisible();
+    await expect(shell.nav().getByText('Inicio')).toBeVisible();
 
     // 3. Navegar por la sidebar.
-    await nav.getByText('Acerca de').click();
-    await expect(page).toHaveURL(/\/about$/);
+    await shell.gotoModule('Acerca de', /\/about$/);
     await expect(page.getByTestId('about-version')).not.toBeEmpty();
 
     // 4. Paleta de comandos.
-    await page.keyboard.press('Control+k');
-    await page.getByRole('dialog').getByText('Inicio').click();
+    await shell.runCommand('Inicio');
     await expect(page).toHaveURL(/\/$/);
 
     // 5. Campana de content-web: contador, aviso en vivo (SSE) y lista.
-    const bell = page.getByRole('button', { name: /Notificaciones/ });
+    const bell = shell.notifications();
     await expect(bell).toBeVisible();
     await expect(page.getByText('Nueva alerta en vivo').first()).toBeVisible();
     await bell.click();
@@ -39,8 +35,7 @@ test.describe('shell con MSW', () => {
     const unsubscribe = page.waitForRequest(
       (req) => req.url().endsWith('/push/subscriptions/unsubscribe') && req.method() === 'POST',
     );
-    await page.getByRole('button', { name: /Menú de Usuario Demo/ }).click();
-    await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click();
+    await shell.logout('Usuario Demo');
     expect((await unsubscribe).postDataJSON()).toEqual({ scope: 'session' });
     await expect(page).toHaveURL(/\/auth\/logged-out/);
     await page.goto('/about');
@@ -49,9 +44,10 @@ test.describe('shell con MSW', () => {
 
   test('anuncio al login: popup por prioridad, acción interna y no vuelve a mostrarse', async ({
     page,
+    shell,
   }) => {
     await page.goto('/auth/login');
-    await login(page);
+    await loginWithForm(page);
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('Mantenimiento programado')).toBeVisible();
     await expect(dialog.getByText(/ventana de mantenimiento/)).toBeVisible();
@@ -60,17 +56,17 @@ test.describe('shell con MSW', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     // El tope diario (1) ya se consumió: al recargar no aparece otra vez.
     await page.reload();
-    await expectLoggedIn(page, { announcements: 'keep' });
+    await shell.expectLoggedIn({ announcements: 'keep' });
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
   test('preferencias de notificación: desde el menú de usuario, los obligatorios bloqueados', async ({
     page,
+    shell,
+    login,
   }) => {
-    await page.goto('/auth/login');
-    await login(page);
-    await expectLoggedIn(page);
-    await page.getByRole('button', { name: /Menú de Usuario Demo/ }).click();
+    await login();
+    await shell.openUserMenu('Usuario Demo');
     await page.getByRole('menuitem', { name: 'Preferencias de notificaciones' }).click();
     await expect(page).toHaveURL(/\/notifications\/preferences$/);
     await expect(
@@ -90,17 +86,17 @@ test.describe('shell con MSW', () => {
     ).not.toBeChecked();
   });
 
-  test('credenciales inválidas muestran error y no inician sesión', async ({ page }) => {
+  test('credenciales inválidas muestran error y no inician sesión', async ({ page, shell }) => {
     await page.goto('/auth/login');
-    await login(page, 'demo', 'incorrecta');
+    await loginWithForm(page, { password: 'incorrecta' });
     await expect(page).toHaveURL(/\/auth\/login/);
-    await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toHaveCount(0);
+    await expect(shell.nav()).toHaveCount(0);
   });
 
-  test('ruta inexistente muestra 404 propio', async ({ page }) => {
+  test('ruta inexistente muestra 404 propio', async ({ page, shell }) => {
     await page.goto('/login');
-    await login(page);
-    await expectLoggedIn(page);
+    await loginWithForm(page);
+    await shell.expectLoggedIn();
     await page.goto('/no-existe');
     await expect(page.getByText('Página no encontrada')).toBeVisible();
   });
