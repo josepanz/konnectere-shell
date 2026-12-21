@@ -234,6 +234,9 @@ importers:
       '@konnectere/commitlint-config':
         specifier: npm:@josepanz/konnectere-commitlint-config@^1.5.0
         version: '@josepanz/konnectere-commitlint-config@1.5.0'
+      '@konnectere/e2e-kit':
+        specifier: npm:@josepanz/konnectere-e2e-kit@^1.14.0
+        version: '@josepanz/konnectere-e2e-kit@1.14.0(@axe-core/playwright@4.14.1(playwright-core@1.66.0))(@playwright/test@1.66.0)'
       '@konnectere/eslint-config':
         specifier: npm:@josepanz/konnectere-eslint-config@^1.5.0
         version: '@josepanz/konnectere-eslint-config@1.5.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)'
@@ -338,6 +341,12 @@ packages:
 
   '@adobe/css-tools@4.5.0':
     resolution: {integrity: sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q==}
+
+  '@axe-core/playwright@4.14.1':
+    resolution: {integrity: sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      playwright-core: '>= 1.0.0'
 
   '@babel/code-frame@7.29.17':
     resolution: {integrity: sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA==}
@@ -792,6 +801,12 @@ packages:
       react-dom: ^19.2.0
       react-hook-form: ^7.60.0
       react-router: ^8.5.0
+
+  '@josepanz/konnectere-e2e-kit@1.14.0':
+    resolution: {integrity: sha512-gh94CIYK2EuapU/BpcfjHzlxGyhP/TSmPOA7H0cUQ4Ig2jpZ/UpGdLxsudFvGS23D/HFdB7u1LQKRz0OWU9lig==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-e2e-kit/1.14.0/f9c9d25314fa6c9e9867d97abe34afdbac091674}
+    peerDependencies:
+      '@axe-core/playwright': ^4.10.0
+      '@playwright/test': ^1.66.0
 
   '@josepanz/konnectere-eslint-config@1.5.0':
     resolution: {integrity: sha512-UZmd/ONb2/WBZtuoEBsGoSj+h5uTM82Qk1Tgki5Kemlc+oKEJSWoIwkKM9wlW6oWCIyMsJvNLzMU4m5tZfEgbw==, tarball: https://npm.pkg.github.com/download/@josepanz/konnectere-eslint-config/1.5.0/5d5167ecb517efc8d17b8af7c22b61ec83d4a83e}
@@ -2336,6 +2351,10 @@ packages:
 
   ast-v8-to-istanbul@1.0.8:
     resolution: {integrity: sha512-lPdpagk13ANXV+HClJEpCZM7kUsl5XcvgqKzZhaj6Ve1ZFICcY2sGhAN1n1vT0tML6EclT7bfVgTxqL57Gkpow==}
+
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+    engines: {node: '>=4'}
 
   balanced-match@4.0.4:
     resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
@@ -4365,6 +4384,11 @@ snapshots:
 
   '@adobe/css-tools@4.5.0': {}
 
+  '@axe-core/playwright@4.14.1(playwright-core@1.66.0)':
+    dependencies:
+      axe-core: 4.14.1
+      playwright-core: 1.66.0
+
   '@babel/code-frame@7.29.17':
     dependencies:
       '@babel/helper-validator-identifier': 7.29.17
@@ -4894,6 +4918,11 @@ snapshots:
       - valibot
       - vest
       - yup
+
+  '@josepanz/konnectere-e2e-kit@1.14.0(@axe-core/playwright@4.14.1(playwright-core@1.66.0))(@playwright/test@1.66.0)':
+    dependencies:
+      '@axe-core/playwright': 4.14.1(playwright-core@1.66.0)
+      '@playwright/test': 1.66.0
 
   '@josepanz/konnectere-eslint-config@1.5.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)':
     dependencies:
@@ -6479,6 +6508,8 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       estree-walker: 3.0.3
       js-tokens: 10.0.2
+
+  axe-core@4.14.1: {}
 
   balanced-match@4.0.4: {}
 
