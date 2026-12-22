@@ -10,7 +10,7 @@ Convenciones:
   para las privadas.
 - **Permiso**: el que declara el `NavItem` de la ruta (`permission`). Una ruta sin `NavItem` con permiso sólo exige sesión.
 - **Endpoints**: rutas del BFF tal como las consume el cliente (`/api/<modulo>/v1/...`). El shell reenvía cookie de
-  sesión, CSRF (`knx_csrf`) y `X-Request-Id`.
+  sesión, CSRF (`__Host-<prefijo>_csrf` o `<prefijo>_csrf`, prefijo `COOKIE_PREFIX`) y `X-Request-Id`.
 
 ## Rutas propias del shell
 

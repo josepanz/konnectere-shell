@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { COOKIE_PREFIX_PATTERN } from '@konnectere/contracts';
 
 /** Booleano que admite `true`/`false` en texto (las variables de entorno llegan como string). */
 const booleanish = z
@@ -43,6 +44,14 @@ export const envSchema = z.object({
   REMOTES_URL: z.preprocess(emptyToUndefined, z.string().min(1).default('/config/remotes.json')),
   SENTRY_DSN: z.preprocess(emptyToUndefined, z.url().optional()),
   ENVIRONMENT: z.preprocess(emptyToUndefined, z.string().min(1).default('development')),
+  /**
+   * Prefijo de las cookies de sesión/CSRF (`<prefijo>_sid`, `__Host-<prefijo>_csrf`), igual al `COOKIE_PREFIX` de los
+   * BFFs. Lo lee `readCsrfToken()` de `@konnectere/contracts` desde `window.__KNX_ENV__`; sin valor se usa `knx`.
+   */
+  COOKIE_PREFIX: z.preprocess(
+    emptyToUndefined,
+    z.string().regex(COOKIE_PREFIX_PATTERN, 'prefijo de cookies inválido').optional(),
+  ),
 });
 
 export type RuntimeEnv = z.infer<typeof envSchema>;

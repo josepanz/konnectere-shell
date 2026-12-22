@@ -44,7 +44,7 @@ Guía técnica en [`docs/guide/`](docs/guide/README.md): [pantallas y rutas](doc
   (`platform:admin` ve todo). Paleta de comandos (Ctrl/Cmd+K) con las rutas permitidas.
 - **Aislamiento**: cada módulo tiene su propio `errorElement` y `Suspense` (lazy loading): un MFE roto muestra un
   `ErrorState` y el resto sigue funcionando.
-- **`ModuleContext`** por módulo: `http` (`/api/<id>/v1`, cookie de sesión, CSRF `knx_csrf`, `X-Request-Id`),
+- **`ModuleContext`** por módulo: `http` (`/api/<id>/v1`, cookie de sesión, CSRF `__Host-<prefijo>_csrf` vía `readCsrfToken()`, `X-Request-Id`),
   `events` (EventBus compartido), `session` (`createSessionReader`) y `env` (subconjunto público). Políticas globales
   del cliente HTTP: 401 fuera del flujo de auth -> sesión expirada (se reconsulta y `RequireAuth` redirige al login);
   problem+json 5xx/403/429 y fallos de red -> toast (los 400/404/409/422 los resuelve cada módulo).
@@ -113,6 +113,7 @@ la carga de un remote real no se probó con un remote publicado (los tests usan 
 | `REMOTES_URL`                                                                         | `/config/remotes.json` | Registro de remotes                                                           |
 | `SENTRY_DSN`                                                                          | -                      | Opcional; sin dependencia: inicializa `window.Sentry` si el operador lo carga |
 | `ENVIRONMENT`                                                                         | `development`          | Etiqueta de ambiente                                                          |
+| `COOKIE_PREFIX`                                                                       | `knx`                  | Prefijo de cookies de sesión/CSRF; el mismo valor que en auth-bff y los BFFs  |
 | `REMOTES_JSON`                                                                        | -                      | Contenido de `remotes.json` (alternativa a montar `/etc/knx/remotes.json`)    |
 | `CSP_EXTRA_ORIGINS`                                                                   | -                      | Orígenes extra para la CSP (espacio-separados)                                |
 | `API_UPSTREAM`, `AUTH_UPSTREAM`, `ADMIN_UPSTREAM`, `CRM_UPSTREAM`, `CONTENT_UPSTREAM` | -                      | Proxy `/api/*` del propio nginx (para correr sin ingress); vacío = 404        |
