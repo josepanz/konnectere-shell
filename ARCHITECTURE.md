@@ -58,6 +58,7 @@ Un `NavItem` con `permission` protege su ruta y todas las que cuelgan de su path
 
 ## Seguridad
 
-Token fuera del browser (cookie `knx_sid` httpOnly); CSRF double-submit en métodos no seguros; enlaces de
+Token fuera del browser (cookie `<prefijo>_sid` httpOnly, `COOKIE_PREFIX`, default `knx`); CSRF double-submit
+(`__Host-<prefijo>_csrf` + `X-CSRF-Token`, leído con `readCsrfToken()`) en métodos no seguros; enlaces de
 notificaciones restringidos a rutas internas o http(s) con `noopener`; el service worker sólo abre rutas internas;
 CSP sin `unsafe-eval`; contenedor non-root con filesystem de sólo lectura.
