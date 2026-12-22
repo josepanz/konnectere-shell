@@ -1,3 +1,9 @@
+## [1.3.0-next.10](https://github.com/josepanz/konnectere-shell/compare/v1.3.0-next.9...v1.3.0-next.10) (2026-12-22)
+
+### Features
+
+* **config:** publica COOKIE_PREFIX en la config runtime y lo usa en los mocks ([13ef309](https://github.com/josepanz/konnectere-shell/commit/13ef309dc3849d6c0275d8bebaa3b127848c582e))
+
 ## [1.3.0-next.9](https://github.com/josepanz/konnectere-shell/compare/v1.3.0-next.8...v1.3.0-next.9) (2026-12-18)
 
 ### Bug Fixes
