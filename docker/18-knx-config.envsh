@@ -15,7 +15,7 @@ knx_json_escape() {
 {
   echo "// Generado al arrancar el contenedor desde variables de entorno. No editar."
   echo "window.__KNX_ENV__ = {"
-  for knx_name in APP_NAME DEFAULT_BRAND BRAND BRAND_URL DEFAULT_LOCALE SUPPORTED_LOCALES I18N_OVERRIDES_URL MF_ENABLED REMOTES_URL SENTRY_DSN ENVIRONMENT; do
+  for knx_name in APP_NAME DEFAULT_BRAND BRAND BRAND_URL DEFAULT_LOCALE SUPPORTED_LOCALES I18N_OVERRIDES_URL MF_ENABLED REMOTES_URL SENTRY_DSN ENVIRONMENT COOKIE_PREFIX; do
     eval "knx_value=\${$knx_name-}"
     if [ -n "$knx_value" ]; then
       printf '  "%s": "%s",\n' "$knx_name" "$(knx_json_escape "$knx_value")"
