@@ -1,5 +1,5 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
-import type { Session } from '@konnectere/contracts';
+import { cookiePrefix, type Session } from '@konnectere/contracts';
 import type { AppNotification } from '@/features/notifications/types';
 
 const AUTH = '/api/auth/v1';
@@ -187,7 +187,10 @@ function authHandlers(state: MockState): HttpHandler[] {
         return problem(401, 'Credenciales inválidas');
       }
       setSession({ ...DEMO_SESSION, expiresAt: Date.now() + 8 * 3_600_000 });
-      if (typeof document !== 'undefined') document.cookie = 'knx_csrf=mock-csrf; path=/';
+      // Como auth-bff en http local (`COOKIE_SECURE=false`): `<prefijo>_csrf`, sin `__Host-` ni `Secure`.
+      if (typeof document !== 'undefined') {
+        document.cookie = `${cookiePrefix()}_csrf=mock-csrf; path=/`;
+      }
       return HttpResponse.json({ session: state.session, returnTo: '/' });
     }),
     http.get(`${AUTH}/session`, () => requireSession(state) ?? HttpResponse.json(state.session)),

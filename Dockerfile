@@ -47,7 +47,7 @@ COPY --chmod=755 docker/18-knx-config.envsh /docker-entrypoint.d/18-knx-config.e
 COPY --from=build --chown=101:101 /app/dist /usr/share/nginx/html
 ENV API_UPSTREAM="" \
     APP_NAME="" DEFAULT_BRAND="" BRAND="" BRAND_URL="" DEFAULT_LOCALE="" SUPPORTED_LOCALES="" \
-    I18N_OVERRIDES_URL="" MF_ENABLED="" REMOTES_URL="" SENTRY_DSN="" ENVIRONMENT=""
+    I18N_OVERRIDES_URL="" MF_ENABLED="" REMOTES_URL="" SENTRY_DSN="" ENVIRONMENT="" COOKIE_PREFIX=""
 USER 101
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \

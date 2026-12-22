@@ -10,4 +10,6 @@ window.__KNX_ENV__ = {
   MF_ENABLED: 'false',
   REMOTES_URL: '/config/remotes.json',
   ENVIRONMENT: 'development',
+  // Prefijo de cookies (mismo valor que COOKIE_PREFIX de los BFFs): `<prefijo>_sid` y `__Host-<prefijo>_csrf`.
+  COOKIE_PREFIX: 'knx',
 };

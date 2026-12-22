@@ -157,6 +157,29 @@ describe('bootstrap', () => {
     document.cookie = 'knx_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
   });
 
+  it('lee el CSRF __Host- con el prefijo de COOKIE_PREFIX', async () => {
+    quiet();
+    window.__KNX_ENV__ = { COOKIE_PREFIX: 'acme' };
+    // jsdom no acepta cookies `__Host-` (exigen Secure): se simula lo que vería el navegador.
+    const cookies = vi
+      .spyOn(document, 'cookie', 'get')
+      .mockReturnValue('knx_csrf=otro; __Host-acme_csrf=tok-host');
+    let captured: { http: { post: (p: string, b: unknown) => Promise<unknown> } } | undefined;
+    const fetchImpl = vi.fn(async () => new Response(null, { status: 204 }));
+    try {
+      await bootstrap(testEnv, {
+        registry: [make('crm', { init: (ctx) => void (captured = ctx) })],
+        fetchImpl: fetchImpl as typeof fetch,
+      });
+      await captured?.http.post('/contacts', { a: 1 });
+      const calls = fetchImpl.mock.calls as unknown as [string, RequestInit][];
+      expect(new Headers(calls[0]?.[1].headers).get('X-CSRF-Token')).toBe('tok-host');
+    } finally {
+      delete window.__KNX_ENV__;
+      cookies.mockRestore();
+    }
+  });
+
   it('el aviso por defecto es un toast', async () => {
     quiet();
     let captured: { http: { get: (p: string) => Promise<unknown> } } | undefined;
