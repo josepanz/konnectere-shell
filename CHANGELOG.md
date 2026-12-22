@@ -1,3 +1,9 @@
+## [1.6.0](https://github.com/josepanz/konnectere-shell/compare/v1.5.4...v1.6.0) (2026-12-22)
+
+### Features
+
+* **config:** publica COOKIE_PREFIX en la config runtime y lo usa en los mocks ([13ef309](https://github.com/josepanz/konnectere-shell/commit/13ef309dc3849d6c0275d8bebaa3b127848c582e))
+
 ## [1.5.4](https://github.com/josepanz/konnectere-shell/compare/v1.5.3...v1.5.4) (2026-12-18)
 
 ### Bug Fixes
