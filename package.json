@@ -38,9 +38,9 @@
   "dependencies": {
     "@konnectere/admin-web": "npm:@josepanz/konnectere-admin-web@1.2.0",
     "@konnectere/auth-web": "npm:@josepanz/konnectere-auth-web@1.1.0",
-    "@konnectere/content-web": "npm:@josepanz/konnectere-content-web@1.5.0",
-    "@konnectere/contracts": "npm:@josepanz/konnectere-contracts@^1.3.1",
-    "@konnectere/crm-web": "npm:@josepanz/konnectere-crm-web@1.1.0",
+    "@konnectere/content-web": "npm:@josepanz/konnectere-content-web@1.5.1",
+    "@konnectere/contracts": "npm:@josepanz/konnectere-contracts@^1.15.0",
+    "@konnectere/crm-web": "npm:@josepanz/konnectere-crm-web@1.1.1",
     "@konnectere/ui": "npm:@josepanz/konnectere-ui@^1.1.0",
     "@module-federation/runtime": "2.9.7",
     "@tanstack/react-query": "5.108.7",
@@ -54,7 +54,7 @@
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@konnectere/commitlint-config": "npm:@josepanz/konnectere-commitlint-config@^1.5.0",
-    "@konnectere/e2e-kit": "npm:@josepanz/konnectere-e2e-kit@^1.14.0",
+    "@konnectere/e2e-kit": "npm:@josepanz/konnectere-e2e-kit@^1.15.0",
     "@konnectere/eslint-config": "npm:@josepanz/konnectere-eslint-config@^1.5.0",
     "@konnectere/prettier-config": "npm:@josepanz/konnectere-prettier-config@^1.5.0",
     "@konnectere/tsconfig": "npm:@josepanz/konnectere-tsconfig@^1.5.0",
