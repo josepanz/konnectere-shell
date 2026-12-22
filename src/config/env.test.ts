@@ -56,6 +56,13 @@ describe('parseRuntimeEnv', () => {
     expect(() => parseRuntimeEnv({ SUPPORTED_LOCALES: 'es,12' })).toThrow(/SUPPORTED_LOCALES/);
   });
 
+  it('valida el prefijo de cookies con el patrón de los BFFs', () => {
+    expect(parseRuntimeEnv({ COOKIE_PREFIX: 'acme' }).COOKIE_PREFIX).toBe('acme');
+    expect(parseRuntimeEnv({ COOKIE_PREFIX: '' }).COOKIE_PREFIX).toBeUndefined();
+    expect(() => parseRuntimeEnv({ COOKIE_PREFIX: 'Acme_1' })).toThrow(/COOKIE_PREFIX/);
+    expect(() => parseRuntimeEnv({ COOKIE_PREFIX: 'a' })).toThrow(/COOKIE_PREFIX/);
+  });
+
   it('rechaza valores inválidos con detalle por variable', () => {
     expect(() => parseRuntimeEnv({ MF_ENABLED: 'quizas', SENTRY_DSN: 'no-es-url' })).toThrow(
       EnvError,

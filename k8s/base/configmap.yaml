@@ -19,6 +19,9 @@ data:
   I18N_OVERRIDES_URL: ''
   MF_ENABLED: 'false'
   REMOTES_URL: /config/remotes.json
+  # Prefijo de las cookies de sesión/CSRF (`<prefijo>_sid`, `__Host-<prefijo>_csrf`): el mismo valor que COOKIE_PREFIX de
+  # auth-bff y los BFFs. El cliente HTTP de los MFE lo lee de window.__KNX_ENV__ para el header X-CSRF-Token.
+  COOKIE_PREFIX: knx
   # CSP: orígenes extra permitidos además de los de remotes.json (separados por espacio).
   CSP_EXTRA_ORIGINS: ''
   # Proxy /api/* del propio nginx (sólo para correr sin ingress): vacío = deshabilitado.
