@@ -21,12 +21,12 @@ permissions:
 
 jobs:
   gitlab-ci:
-    uses: josepanz/konnectere-platform/.github/workflows/gitlab-ci-verify.yml@master
+    uses: konnectere/konnectere-platform/.github/workflows/gitlab-ci-verify.yml@master
     with:
       platform_ref: master
     secrets: inherit
   k8s:
-    uses: josepanz/konnectere-platform/.github/workflows/k8s-verify.yml@master
+    uses: konnectere/konnectere-platform/.github/workflows/k8s-verify.yml@master
     with:
       platform_ref: master
       channel: ${{ inputs.channel || 'develop' }}

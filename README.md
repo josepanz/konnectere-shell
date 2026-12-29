@@ -1,8 +1,8 @@
 # konnectere-shell
 
-[![CI](https://github.com/josepanz/konnectere-shell/actions/workflows/ci.yml/badge.svg)](https://github.com/josepanz/konnectere-shell/actions/workflows/ci.yml)
-[![Docker](https://github.com/josepanz/konnectere-shell/actions/workflows/docker.yml/badge.svg)](https://github.com/josepanz/konnectere-shell/actions/workflows/docker.yml)
-[![Release](https://github.com/josepanz/konnectere-shell/actions/workflows/release.yml/badge.svg)](https://github.com/josepanz/konnectere-shell/actions/workflows/release.yml)
+[![CI](https://github.com/konnectere/konnectere-shell/actions/workflows/ci.yml/badge.svg)](https://github.com/konnectere/konnectere-shell/actions/workflows/ci.yml)
+[![Docker](https://github.com/konnectere/konnectere-shell/actions/workflows/docker.yml/badge.svg)](https://github.com/konnectere/konnectere-shell/actions/workflows/docker.yml)
+[![Release](https://github.com/konnectere/konnectere-shell/actions/workflows/release.yml/badge.svg)](https://github.com/konnectere/konnectere-shell/actions/workflows/release.yml)
 ![node](https://img.shields.io/badge/node-%3E%3D24-339933)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
@@ -69,7 +69,7 @@ pnpm mfe:list [--offline]             # instalado, versión, canal y si está at
 pnpm mfe:sync-channel next            # reinstala todos los MFEs registrados a la versión del canal (promociones)
 ```
 
-Modo build (por defecto): instala `@konnectere/<id>-web@npm:@josepanz/konnectere-<id>-web@<versión exacta>` (alias, ADR 0006),
+Modo build (por defecto): instala `@konnectere/<id>-web@npm:@konnectere/konnectere-<id>-web@<versión exacta>` (alias, ADR 0006),
 agrega `import { <id>Module }` y el registro entre `// mfe:imports:*` y `// mfe:modules:*`, y el
 `@source '../node_modules/@konnectere/<id>-web/dist'` entre los marcadores de `src/app.css`. Es idempotente. La
 navegación, las rutas, los permisos y el contexto salen del manifest; el shell nunca importa de un MFE fuera de ese archivo.
@@ -190,7 +190,7 @@ export "npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token)"   # bash
 - **Docker**: `docker build --secret id=npm_token,env=NPM_TOKEN -t konnectere-shell .` (el token es un build secret,
   nunca ARG). Multi-stage, `nginx-unprivileged` en `:8080`, non-root. `/healthz` para probes. `index.html`,
   `config/env.js`, `remotes.json` y `sw.js` sin caché; `/assets/` inmutable; CSP y cabeceras de seguridad.
-  Imagen: `ghcr.io/josepanz/konnectere-shell:<version>` (tags `latest` en master, `next` en qa y `beta` en develop, más la versión).
+  Imagen: `ghcr.io/konnectere/konnectere-shell:<version>` (tags `latest` en master, `next` en qa y `beta` en develop, más la versión).
 
   ```bash
   docker run --rm -p 8080:8080 -e APP_NAME="Mi Plataforma" -e ENVIRONMENT=qa konnectere-shell

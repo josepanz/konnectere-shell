@@ -17,12 +17,12 @@ tests e2e). Si una guía y el código difieren, manda el código.
 - El shell **no tiene pantallas de negocio**: aporta layout, navegación, sesión, centro de notificaciones y la
   composición de los manifests `KonnectereModule`.
 - Las pantallas de negocio viven en cada MFE. Sus guías están en el `docs/guide/` de cada repositorio:
-  - [konnectere-auth-web](https://github.com/josepanz/konnectere-auth-web/tree/develop/docs/guide) (login, recuperación de contraseña, perfil y seguridad).
-  - [konnectere-admin-web](https://github.com/josepanz/konnectere-admin-web/tree/develop/docs/guide) (administración).
-  - [konnectere-crm-web](https://github.com/josepanz/konnectere-crm-web/tree/develop/docs/guide) (CRM de ejemplo).
-  - [konnectere-content-web](https://github.com/josepanz/konnectere-content-web/tree/develop/docs/guide) (plantillas, mensajes y difusión).
+  - [konnectere-auth-web](https://github.com/konnectere/konnectere-auth-web/tree/develop/docs/guide) (login, recuperación de contraseña, perfil y seguridad).
+  - [konnectere-admin-web](https://github.com/konnectere/konnectere-admin-web/tree/develop/docs/guide) (administración).
+  - [konnectere-crm-web](https://github.com/konnectere/konnectere-crm-web/tree/develop/docs/guide) (CRM de ejemplo).
+  - [konnectere-content-web](https://github.com/konnectere/konnectere-content-web/tree/develop/docs/guide) (plantillas, mensajes y difusión).
 - La guía maestra del ecosistema (11 repos, CI/CD, despliegue en k8s, seguridad y troubleshooting) está en
-  [konnectere-platform, docs/guia/guia-implementacion.md](https://github.com/josepanz/konnectere-platform/blob/develop/docs/guia/guia-implementacion.md).
+  [konnectere-platform, docs/guia/guia-implementacion.md](https://github.com/konnectere/konnectere-platform/blob/develop/docs/guia/guia-implementacion.md).
 
 ## Lectura rápida
 
