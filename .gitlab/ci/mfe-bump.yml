@@ -10,7 +10,7 @@ mfe-bump:
   before_script:
     - apk add --no-cache git
     - corepack enable
-    - printf '@josepanz:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" > "$HOME/.npmrc"
+    - printf '@konnectere:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" > "$HOME/.npmrc"
   script:
     - node scripts/mfe/bump.mjs --provider gitlab
   rules:
@@ -27,7 +27,7 @@ mfe-refresh:
   before_script:
     - apk add --no-cache git
     - corepack enable
-    - printf '@josepanz:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" > "$HOME/.npmrc"
+    - printf '@konnectere:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" > "$HOME/.npmrc"
   script:
     - node scripts/mfe/bump.mjs --refresh "$CI_COMMIT_REF_NAME" --provider gitlab
   rules:
