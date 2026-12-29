@@ -3,7 +3,7 @@
 // el PR hacia la rama destino y, en modo auto-merge, espera los checks y mergea con merge commit.
 //
 // Entrada (variables de entorno, las pone el workflow desde client_payload o workflow_dispatch):
-//   MFE_PACKAGE  @josepanz/konnectere-<id>-web     MFE_VERSION  versión exacta
+//   MFE_PACKAGE  @konnectere/konnectere-<id>-web     MFE_VERSION  versión exacta
 //   MFE_CHANNEL  beta|next|latest                  MFE_MODE     mr|auto-merge
 //   GH_TOKEN     PACKAGES_TOKEN (scope repo); GITHUB_REPOSITORY del shell
 //   --dry-run    valida y muestra el plan sin tocar nada
@@ -91,7 +91,7 @@ export async function mergeWithRetry({
   }
 }
 
-const BUMP_TITLE = /^chore\(mfe\): (@josepanz\/konnectere-[a-z0-9]+(?:-[a-z0-9]+)*-web) (\S+)$/;
+const BUMP_TITLE = /^chore\(mfe\): (@konnectere\/konnectere-[a-z0-9]+(?:-[a-z0-9]+)*-web) (\S+)$/;
 
 /** Paquete y versión de un título `chore(mfe): <pkg> <version>`; `null` si no es de un bump. */
 export function parseBumpTitle(title) {
