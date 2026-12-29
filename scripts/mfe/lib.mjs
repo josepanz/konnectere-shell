@@ -9,7 +9,7 @@ export const CHANNELS = ['beta', 'next', 'latest'];
 
 const AUTO_MERGE = 'auto-merge';
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
-const PACKAGE = /^@josepanz\/konnectere-([a-z0-9]+(?:-[a-z0-9]+)*-web)$/;
+const PACKAGE = /^@konnectere\/konnectere-([a-z0-9]+(?:-[a-z0-9]+)*-web)$/;
 
 export function channelForBranch(branch) {
   return CHANNEL_BY_BRANCH[branch];
@@ -76,7 +76,7 @@ export function planNotify({ branch, pkg, version, released, texts, forcedMode }
 export function planBump({ package: pkg, version, channel, mode }) {
   const match = PACKAGE.exec(pkg ?? '');
   if (!match)
-    throw new Error(`paquete inválido: '${pkg}' (se espera @josepanz/konnectere-<id>-web)`);
+    throw new Error(`paquete inválido: '${pkg}' (se espera @konnectere/konnectere-<id>-web)`);
   if (!SEMVER.test(version ?? '')) throw new Error(`versión inválida: '${version}'`);
   const target = targetForChannel(channel);
   if (!target) throw new Error(`canal inválido: '${channel}' (beta|next|latest)`);
@@ -94,7 +94,7 @@ export function planBump({ package: pkg, version, channel, mode }) {
     branch: `mfe/${id}-${version}`,
     branchPrefix: `mfe/${id}-`,
     title: `chore(mfe): ${pkg} ${version}`,
-    releaseUrl: `https://github.com/josepanz/${pkg.split('/')[1]}/releases/tag/v${version}`,
+    releaseUrl: `https://github.com/konnectere/${pkg.split('/')[1]}/releases/tag/v${version}`,
   };
 }
 

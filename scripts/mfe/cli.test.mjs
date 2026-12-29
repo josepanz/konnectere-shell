@@ -75,7 +75,7 @@ describe('names', () => {
   it('deriva paquete, alias y export', () => {
     expect(names('crm')).toEqual({
       id: 'crm',
-      pkg: '@josepanz/konnectere-crm-web',
+      pkg: '@konnectere/konnectere-crm-web',
       alias: '@konnectere/crm-web',
       exportName: 'crmModule',
     });
@@ -195,7 +195,7 @@ describe('parseArgs', () => {
 });
 
 describe('mfe:add', () => {
-  const tags = { '@josepanz/konnectere-crm-web': { latest: '1.0.0', beta: '1.1.0-beta.2' } };
+  const tags = { '@konnectere/konnectere-crm-web': { latest: '1.0.0', beta: '1.1.0-beta.2' } };
 
   it('instala la versión exacta del canal inferido de la rama y registra', () => {
     const deps = fakeDeps({ tags, branch: 'develop' });
@@ -203,7 +203,7 @@ describe('mfe:add', () => {
     expect(deps.pnpm).toHaveBeenCalledWith([
       'add',
       '--save-exact',
-      '@konnectere/crm-web@npm:@josepanz/konnectere-crm-web@1.1.0-beta.2',
+      '@konnectere/crm-web@npm:@konnectere/konnectere-crm-web@1.1.0-beta.2',
     ]);
     expect(deps.fs['src/modules/registry.ts']).toContain('crmModule');
     expect(deps.fs['src/app.css']).toContain('konnectere/crm-web/dist');
@@ -248,7 +248,7 @@ describe('mfe:add', () => {
 
 describe('mfe:remove', () => {
   it('deshace el alta de build', () => {
-    const deps = fakeDeps({ tags: { '@josepanz/konnectere-crm-web': { latest: '1.0.0' } } });
+    const deps = fakeDeps({ tags: { '@konnectere/konnectere-crm-web': { latest: '1.0.0' } } });
     add(deps, ['crm'], { channel: 'latest' });
     remove(deps, ['crm'], {});
     expect(deps.fs['src/modules/registry.ts']).toBe(REGISTRY);
@@ -266,8 +266,12 @@ describe('mfe:remove', () => {
 
 describe('mfe:list y mfe:sync-channel', () => {
   const tags = {
-    '@josepanz/konnectere-crm-web': { latest: '1.0.0', beta: '1.1.0-beta.2', next: '1.0.5-next.1' },
-    '@josepanz/konnectere-admin-web': { latest: '1.0.0' },
+    '@konnectere/konnectere-crm-web': {
+      latest: '1.0.0',
+      beta: '1.1.0-beta.2',
+      next: '1.0.5-next.1',
+    },
+    '@konnectere/konnectere-admin-web': { latest: '1.0.0' },
   };
   const setup = () => {
     const deps = fakeDeps({ tags, branch: 'master' });
@@ -302,7 +306,7 @@ describe('mfe:list y mfe:sync-channel', () => {
     expect(deps.pnpm.mock.calls[0][0]).toEqual([
       'add',
       '--save-exact',
-      '@konnectere/crm-web@npm:@josepanz/konnectere-crm-web@1.1.0-beta.2',
+      '@konnectere/crm-web@npm:@konnectere/konnectere-crm-web@1.1.0-beta.2',
     ]);
     // admin no tiene beta y ya está en latest 1.0.0: no se reinstala.
     expect(deps.log.mock.calls.flat().join('\n')).toMatch(/admin-web.*latest|ya está en 1\.0\.0/s);
@@ -322,7 +326,7 @@ describe('mfe:sync-channel por semver', () => {
   it('sync-channel beta toma next si es más nuevo que beta y latest', () => {
     const deps = fakeDeps({
       tags: {
-        '@josepanz/konnectere-crm-web': {
+        '@konnectere/konnectere-crm-web': {
           latest: '1.0.0',
           beta: '1.0.1-beta.1',
           next: '1.2.0-next.3',
@@ -336,7 +340,7 @@ describe('mfe:sync-channel por semver', () => {
       p === 'package.json'
         ? JSON.stringify({
             dependencies: {
-              '@konnectere/crm-web': 'npm:@josepanz/konnectere-crm-web@1.2.0-next.3',
+              '@konnectere/crm-web': 'npm:@konnectere/konnectere-crm-web@1.2.0-next.3',
             },
           })
         : deps.fs[p];
@@ -347,7 +351,7 @@ describe('mfe:sync-channel por semver', () => {
   it('sync-channel next no baja a un next más viejo que latest', () => {
     const deps = fakeDeps({
       tags: {
-        '@josepanz/konnectere-crm-web': { latest: '1.0.4', next: '1.0.4-next.1' },
+        '@konnectere/konnectere-crm-web': { latest: '1.0.4', next: '1.0.4-next.1' },
       },
       branch: 'qa',
     });
@@ -356,7 +360,7 @@ describe('mfe:sync-channel por semver', () => {
       p === 'package.json'
         ? JSON.stringify({
             dependencies: {
-              '@konnectere/crm-web': 'npm:@josepanz/konnectere-crm-web@1.0.3',
+              '@konnectere/crm-web': 'npm:@konnectere/konnectere-crm-web@1.0.3',
             },
           })
         : deps.fs[p];
@@ -365,7 +369,7 @@ describe('mfe:sync-channel por semver', () => {
     expect(deps.pnpm.mock.calls[0][0]).toEqual([
       'add',
       '--save-exact',
-      '@konnectere/crm-web@npm:@josepanz/konnectere-crm-web@1.0.4',
+      '@konnectere/crm-web@npm:@konnectere/konnectere-crm-web@1.0.4',
     ]);
   });
 });

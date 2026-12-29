@@ -29,5 +29,5 @@ jobs:
         with:
           node-version-file: .nvmrc
           registry-url: https://npm.pkg.github.com
-          scope: '@josepanz'
+          scope: '@konnectere'
       - run: node scripts/mfe/drift.mjs

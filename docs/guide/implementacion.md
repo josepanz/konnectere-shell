@@ -9,14 +9,14 @@ Paso a paso para correr el shell, integrar MFE y crear uno nuevo. Las variables 
 | ----------------- | ------------------------------------------- | ------------------------------------------------------------- |
 | Node.js           | `>=24` (`.nvmrc`: `24`)                     | `engines.node` de `package.json`                              |
 | pnpm              | `12.29.0`                                   | `packageManager` de `package.json`                            |
-| GitHub CLI (`gh`) | Autenticado con acceso a GitHub Packages    | Token de lectura del registro `@josepanz`                     |
+| GitHub CLI (`gh`) | Autenticado con acceso a GitHub Packages    | Token de lectura del registro `@konnectere`                   |
 | Docker            | Opcional: sólo para la imagen de producción | `Dockerfile` (`NODE_VERSION=24`, `NGINX_VERSION=1.29-alpine`) |
 
 Activar pnpm con `corepack enable` (la versión la fija `packageManager`). No usar npm ni yarn: el repo es sólo pnpm.
 
 ## Instalar dependencias
 
-El paquete `@josepanz/*` está en GitHub Packages. El token entra por entorno y no se guarda en el repo:
+El paquete `@konnectere/*` está en GitHub Packages. El token entra por entorno y no se guarda en el repo:
 
 ```bash
 npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token) pnpm install
@@ -87,7 +87,7 @@ Hay dos formas de integrar un MFE:
 
 | Modo                            | Cuándo se resuelve       | Qué requiere                                                                       | Cambia el build del shell     |
 | ------------------------------- | ------------------------ | ---------------------------------------------------------------------------------- | ----------------------------- |
-| **Build-time** (por defecto)    | Al compilar el shell     | Paquete npm `@josepanz/konnectere-<id>-web` publicado                              | Sí: `registry.ts` y `app.css` |
+| **Build-time** (por defecto)    | Al compilar el shell     | Paquete npm `@konnectere/konnectere-<id>-web` publicado                            | Sí: `registry.ts` y `app.css` |
 | **Runtime** (Module Federation) | Al arrancar el navegador | Remote publicado con `build:remote`, `MF_ENABLED=true` y entrada en `remotes.json` | No                            |
 
 ### Lado del MFE
@@ -139,14 +139,14 @@ No editar a mano lo que está entre marcadores. Si faltan, la CLI falla con `fal
 
 ### Comandos
 
-| Comando                                                                     | Qué hace                                                                                                                                                                                                                       |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm mfe:add <id> [--channel beta\|next\|latest]`                          | Modo build. Resuelve el dist-tag del canal, instala `@konnectere/<id>-web@npm:@josepanz/konnectere-<id>-web@<versión exacta>` con `pnpm add --save-exact`, agrega import y registro, y el `@source` en `app.css`. Idempotente. |
-| `pnpm mfe:add <id> --mode remote --url <url> --env develop\|qa\|production` | Modo runtime. No instala nada. Agrega o actualiza `{ id, url, enabled: true }` en `k8s/overlays/<env>/remotes.json`. La url debe ser `http(s)`.                                                                                |
-| `pnpm mfe:remove <id>`                                                      | Quita import, registro y `@source`, y ejecuta `pnpm remove @konnectere/<id>-web` si estaba en `package.json`.                                                                                                                  |
-| `pnpm mfe:remove <id> --mode remote --env <env>`                            | Quita la entrada de `k8s/overlays/<env>/remotes.json`.                                                                                                                                                                         |
-| `pnpm mfe:list [--offline]`                                                 | Una fila por MFE registrado: alias, versión instalada, canal y si está «ATRASADO» respecto del dist-tag del mismo canal. `--offline` no consulta el registro.                                                                  |
-| `pnpm mfe:sync-channel <beta\|next\|latest>`                                | Reinstala a la versión del canal todos los MFE registrados que estén desactualizados (promociones).                                                                                                                            |
+| Comando                                                                     | Qué hace                                                                                                                                                                                                                         |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm mfe:add <id> [--channel beta\|next\|latest]`                          | Modo build. Resuelve el dist-tag del canal, instala `@konnectere/<id>-web@npm:@konnectere/konnectere-<id>-web@<versión exacta>` con `pnpm add --save-exact`, agrega import y registro, y el `@source` en `app.css`. Idempotente. |
+| `pnpm mfe:add <id> --mode remote --url <url> --env develop\|qa\|production` | Modo runtime. No instala nada. Agrega o actualiza `{ id, url, enabled: true }` en `k8s/overlays/<env>/remotes.json`. La url debe ser `http(s)`.                                                                                  |
+| `pnpm mfe:remove <id>`                                                      | Quita import, registro y `@source`, y ejecuta `pnpm remove @konnectere/<id>-web` si estaba en `package.json`.                                                                                                                    |
+| `pnpm mfe:remove <id> --mode remote --env <env>`                            | Quita la entrada de `k8s/overlays/<env>/remotes.json`.                                                                                                                                                                           |
+| `pnpm mfe:list [--offline]`                                                 | Una fila por MFE registrado: alias, versión instalada, canal y si está «ATRASADO» respecto del dist-tag del mismo canal. `--offline` no consulta el registro.                                                                    |
+| `pnpm mfe:sync-channel <beta\|next\|latest>`                                | Reinstala a la versión del canal todos los MFE registrados que estén desactualizados (promociones).                                                                                                                              |
 
 `--channel` sólo aplica a `mfe:add` en modo build. Sin `--channel`, `mfe:add` usa el canal de la rama actual.
 
@@ -195,7 +195,7 @@ En GitLab, `.gitlab/ci/mfe-promote.yml` trae el job `mfe-channel-guard` (MRs hac
 
 ## Crear un MFE nuevo desde cero
 
-El ejemplo crea el MFE `reportes`: paquete `@josepanz/konnectere-reportes-web`, alias `@konnectere/reportes-web`,
+El ejemplo crea el MFE `reportes`: paquete `@konnectere/konnectere-reportes-web`, alias `@konnectere/reportes-web`,
 export `reportesModule` y basePath `/reportes`. La CLI deriva esos nombres del id (`names()` en `cli.mjs`); el id acepta
 minúsculas, números y guiones.
 
@@ -226,7 +226,7 @@ faltan.
 
 ```json
 {
-  "name": "@josepanz/konnectere-reportes-web",
+  "name": "@konnectere/konnectere-reportes-web",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",

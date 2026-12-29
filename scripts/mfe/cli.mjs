@@ -10,7 +10,7 @@
 // (feature/*, etc.) el canal es `beta` salvo que se indique `--channel`. Se elige la versión más nueva por
 // semver entre el dist-tag del canal y los más estables (beta: beta/next/latest, next: next/latest): si el canal no existe
 // (un MFE que todavía no publicó `-beta`/`-next`) o quedó detrás de uno más estable, se usa ese y se avisa.
-// Modo build: instala `@konnectere/<id>-web@npm:@josepanz/konnectere-<id>-web@<versión exacta>` y edita
+// Modo build: instala `@konnectere/<id>-web@npm:@konnectere/konnectere-<id>-web@<versión exacta>` y edita
 // src/modules/registry.ts y src/app.css entre marcadores. Modo remote: agrega/actualiza la entrada en
 // k8s/overlays/<env>/remotes.json (Module Federation en runtime, sin instalar nada).
 // El token del registro se toma de `npm_config_//npm.pkg.github.com/:_authToken` o NODE_AUTH_TOKEN; si faltan se pide
@@ -40,7 +40,7 @@ export function names(rawId) {
   const camel = id.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
   return {
     id,
-    pkg: `@josepanz/konnectere-${id}-web`,
+    pkg: `@konnectere/konnectere-${id}-web`,
     alias: `@konnectere/${id}-web`,
     exportName: `${camel}Module`,
   };
