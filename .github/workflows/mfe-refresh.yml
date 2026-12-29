@@ -45,7 +45,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
           registry-url: https://npm.pkg.github.com
-          scope: '@josepanz'
+          scope: '@konnectere'
       - name: Refrescar los PRs de bump en conflicto
         run: node scripts/mfe/bump.mjs --refresh "$TARGET_BRANCH"
         env:

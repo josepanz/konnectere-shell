@@ -155,7 +155,7 @@ El `.env.example` del repo trae `VITE_MOCKS`, `VITE_MF_ENABLED`, `VITE_REMOTES_U
 El `.npmrc` del repo sólo fija el registro de la organización:
 
 ```ini
-@josepanz:registry=https://npm.pkg.github.com
+@konnectere:registry=https://npm.pkg.github.com
 ```
 
 El token **no** va en el archivo. Para instalar se pasa por entorno, sin escribirlo a disco:

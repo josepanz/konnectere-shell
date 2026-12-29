@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       package:
-        description: Paquete (@josepanz/konnectere-<id>-web)
+        description: Paquete (@konnectere/konnectere-<id>-web)
         type: string
         required: true
       version:
@@ -62,7 +62,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
           registry-url: https://npm.pkg.github.com
-          scope: '@josepanz'
+          scope: '@konnectere'
       - name: Instalar el MFE y abrir el PR
         run: node scripts/mfe/bump.mjs
         env:
