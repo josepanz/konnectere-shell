@@ -1,3 +1,5 @@
+## [1.3.0-beta.9](https://github.com/konnectere/konnectere-shell/compare/v1.3.0-beta.8...v1.3.0-beta.9) (2026-12-29)
+
 ## [1.3.0-beta.8](https://github.com/josepanz/konnectere-shell/compare/v1.3.0-beta.7...v1.3.0-beta.8) (2026-12-22)
 
 ### Features
