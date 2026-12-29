@@ -7,6 +7,17 @@ minimumReleaseAgeExclude:
   - eslint@10.17.0
   - lucide-react@1.90.0
   - '@hookform/resolvers@7.0.14'
+  - '@konnectere/konnectere-admin-web@1.2.0'
+  - '@konnectere/konnectere-auth-web@1.1.0'
+  - '@konnectere/konnectere-commitlint-config@1.16.0'
+  - '@konnectere/konnectere-content-web@1.5.1'
+  - '@konnectere/konnectere-contracts@1.16.0'
+  - '@konnectere/konnectere-crm-web@1.1.1'
+  - '@konnectere/konnectere-e2e-kit@1.16.0'
+  - '@konnectere/konnectere-eslint-config@1.16.0'
+  - '@konnectere/konnectere-prettier-config@1.16.0'
+  - '@konnectere/konnectere-tsconfig@1.16.0'
+  - '@konnectere/konnectere-ui@1.1.0'
 permissions:
   '@tanstack/react-table':
     build: false
