@@ -22,3 +22,6 @@ permissions:
   '@tanstack/react-table':
     build: false
     skills: false
+# GHSA-rx28-c24h-x234 / GHSA-w7p6-25gg-jppr: ws transitivo de @module-federation/dts-plugin.
+overrides:
+  ws: ^8.23.4
